@@ -67,10 +67,21 @@ def pedir(lote, variaveis):
         "timezone": "America/Sao_Paulo",
     }
     for tentativa in range(1, 7):
-        r = requests.get(API, params=params, timeout=180)
+        try:
+            r = requests.get(API, params=params, timeout=(20, 120))
+        except (requests.Timeout, requests.ConnectionError) as erro:
+            espera = 30 * tentativa
+            print(f"   API demorou/caiu ({type(erro).__name__}), tentativa {tentativa}/6, esperando {espera}s…")
+            time.sleep(espera)
+            continue
         if r.status_code == 429:
             espera = 65 * tentativa
             print(f"   limite da API, esperando {espera}s…")
+            time.sleep(espera)
+            continue
+        if r.status_code >= 500:
+            espera = 30 * tentativa
+            print(f"   API com erro {r.status_code}, esperando {espera}s…")
             time.sleep(espera)
             continue
         if r.status_code == 400:
