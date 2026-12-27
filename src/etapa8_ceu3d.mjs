@@ -10,13 +10,14 @@ const dormir = ms => new Promise(r => setTimeout(r, ms));
 
 async function pegar(url, tipo = "json") {
   for (let t = 1; t <= 6; t++) {
+    let caiu = false;
     try {
       const r = await fetch(url, { signal: AbortSignal.timeout(90000) });
       if (r.ok) return tipo === "json" ? await r.json() : Buffer.from(await r.arrayBuffer());
       console.log(`  ${r.status} ${url.slice(0, 80)} (tentativa ${t})`);
       if (r.status === 400 || r.status === 404) throw Object.assign(new Error(await r.text()), { fatal: true });
-    } catch (e) { if (e.fatal) throw e; console.log("  erro:", e.message); }
-    await dormir(20000 * t);
+    } catch (e) { if (e.fatal) throw e; caiu = true; console.log("  erro:", e.message); }
+    await dormir(caiu && t === 1 ? 1500 : 20000 * t);              // conexão que expirou na pausa: tenta logo de novo
   }
   throw new Error("Sem resposta: " + url.slice(0, 120));
 }
