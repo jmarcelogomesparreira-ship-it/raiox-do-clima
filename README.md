@@ -95,3 +95,14 @@ dados/
 ---
 
 Feito por **Marcelo José Gomes Parreira** · Iturama/MG · [LinkedIn](https://www.linkedin.com/in/marcelo-jos%C3%A9-gomes-parreira-101b352ab)
+
+## Mapa 3D (em construção, pasta `3d/`)
+
+O Brasil em relevo com nuvens, calor e vento da previsão, rios, nomes e uma barra de horas. Dá para voar até qualquer município.
+
+- `3d/index.html`: a página. `3d/base/`: relevo, satélite, rios e cidades, que não mudam (refeitos por `node src/etapa8_base3d.mjs`).
+- `dados/ceu3d.json`: o céu do dia, buscado pelo robô `src/etapa8_ceu3d.mjs` todo dia de madrugada.
+- Para testar no computador: `node src/servidor_local.mjs` e abrir `http://localhost:5179/3d/`
+- É dado: posição de nuvem, chuva, temperatura, sentido do vento, relevo, rios e limites. É desenho: o formato das nuvens, os fios de calor, os raios e as luzes das cidades.
+
+Fontes: Open-Meteo, IBGE, INMET, Natural Earth, Terrain Tiles (AWS), Sentinel-2 cloudless por EOX (Copernicus 2016), municipios-brasileiros (MIT).
