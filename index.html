@@ -2,6 +2,10 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
+<script>
+  // O site abre no mapa 3D. Esta página fica para os detalhes de um município (#m=código) e para aparelho sem 3D (?comum)
+  if (!/m=\d{7}/.test(location.hash) && !/[?&]comum\b/.test(location.search)) location.replace("3d/");
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Raio-X do Clima — o clima de todo o Brasil</title>
 <meta name="description" content="Clima de qualquer município do Brasil: agora, previsão, histórico desde 1940, alertas e dicas para quem planta.">
@@ -13,9 +17,9 @@
 <meta property="og:title" content="Raio-X do Clima — o clima de todo o Brasil">
 <meta property="og:description" content="Mapa interativo com previsão, histórico desde 1940, avisos do INMET, El Niño, janela de pulverização e janelas de plantio do ZARC para qualquer município.">
 <meta property="og:url" content="https://jmarcelogomesparreira-ship-it.github.io/raiox-do-clima/">
-<meta property="og:image" content="https://jmarcelogomesparreira-ship-it.github.io/raiox-do-clima/docs/previa.jpg">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
+<meta property="og:image" content="https://jmarcelogomesparreira-ship-it.github.io/raiox-do-clima/docs/previa-3d.jpg">
+<meta property="og:image:width" content="854">
+<meta property="og:image:height" content="448">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" href="docs/icones/icone-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -413,7 +417,7 @@
     <input id="busca" type="search" placeholder="Digite sua cidade… ex.: Iturama" autocomplete="off" aria-label="Buscar município">
     <div class="sugestoes" id="sugestoes" role="listbox"></div>
   </div>
-  <a class="btn-3d" href="3d/" title="Ver o Brasil em 3D, com nuvens e relevo">Mapa 3D</a>
+  <a class="btn-3d" href="3d/" title="Voltar ao Brasil em 3D">Voltar ao 3D</a>
   <button class="btn-simples" id="btnSimples" title="Letras grandes, respostas diretas e leitura em voz alta">🔤 Modo fácil</button>
 </header>
 

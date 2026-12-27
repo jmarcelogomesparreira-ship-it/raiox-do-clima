@@ -96,7 +96,8 @@ dados/
 
 Feito por **Marcelo José Gomes Parreira** · Iturama/MG · [LinkedIn](https://www.linkedin.com/in/marcelo-jos%C3%A9-gomes-parreira-101b352ab)
 
-## Mapa 3D (em construção, pasta `3d/`)
+## Mapa 3D (abertura do site, pasta `3d/`)
+- A página inicial leva direto para `3d/`. `index.html` fica para os detalhes de um município (`#m=código`) e para aparelho sem 3D (`?comum`).
 
 O Brasil em relevo com nuvens, calor e vento da previsão, rios, nomes e uma barra de horas. Dá para voar até qualquer município.
 
