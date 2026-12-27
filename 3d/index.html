@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Raio-X do Clima · Brasil em 3D</title>
+<style>
+:root{--tinta:#eef4f8;--suave:#9fb2c0;--fundo:rgba(10,20,29,.82);--linha:rgba(190,215,230,.16);--quente:#ff8a4a}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#050b11;overflow:hidden;color:var(--tinta);font:15px/1.45 Inter,"Segoe UI",system-ui,sans-serif}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.topo{position:fixed;left:28px;top:24px;pointer-events:none;text-shadow:0 1px 10px #000,0 0 3px rgba(0,0,0,.7)}
+.topo h1{margin:0;font-size:22px;font-weight:700;letter-spacing:-.01em}
+.topo p{margin:2px 0 0;color:#cbd8e1}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.barra{position:fixed;left:28px;bottom:44px;display:flex;gap:8px;flex-wrap:wrap}
+.barra button{background:var(--fundo);border:1px solid var(--linha);border-radius:10px;padding:10px 15px}
+.barra button[aria-pressed=false]{color:#71838f}
+.barra .ir{background:#eef4f8;color:#0b1a25;font-weight:650;border-color:transparent}
+*{scrollbar-width:thin;scrollbar-color:#46606f transparent}
+.camadas{display:contents}
+.barra{z-index:2}
+#bMais,#cMais{display:none}
+#ir{max-width:320px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.detalhes{display:block;margin-top:12px;color:#bfe3ff}
+.fontes{position:fixed;left:28px;bottom:14px;margin:0;font-size:11px;color:#c3d0d9;text-shadow:0 0 4px #000,0 0 8px #000}
+#nomes{pointer-events:none}
+.linha{position:fixed;left:28px;top:88px;display:flex;gap:8px;z-index:3}
+.busca{position:relative;width:290px}
+.busca input{width:100%;height:42px;font:inherit;color:inherit;background:var(--fundo);border:1px solid var(--linha);border-radius:10px;padding:0 46px 0 14px}
+.busca input::placeholder{color:#b4c4cf}
+.busca input:focus-visible,summary:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.busca button{position:absolute;right:1px;top:1px;width:42px;height:40px;border:0;background:none;display:grid;place-items:center}
+.busca svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2}
+.busca ul{position:absolute;left:0;right:0;top:48px;margin:0;padding:5px;list-style:none;background:#0c1822;border:1px solid var(--linha);border-radius:12px;max-height:min(330px,46vh);overflow:auto}
+.busca li{padding:10px;border-radius:8px;cursor:pointer}
+.busca li[aria-selected=true],.busca li:hover{background:#1d3140}
+.busca li small{color:var(--suave)}
+.legenda{position:relative}
+.legenda summary{cursor:pointer;height:42px;display:flex;align-items:center;padding:0 14px;list-style:none;font-weight:600;background:var(--fundo);border:1px solid var(--linha);border-radius:10px}
+.legenda summary::-webkit-details-marker{display:none}
+.legenda .miolo{position:absolute;right:0;top:48px;width:330px;padding:12px 16px 16px;max-height:calc(100vh - 290px);overflow:auto;font-size:13.5px;background:#0c1822;border:1px solid var(--linha);border-radius:12px}
+.legenda h2{font-size:13.5px;margin:14px 0 4px}
+.legenda p{margin:4px 0;color:#cbd8e1}
+.chave{display:grid;grid-template-columns:46px 1fr;gap:10px;align-items:center;margin:7px 0}
+.chave i{height:10px;border-radius:5px;display:block}
+.graus{height:10px;border-radius:5px;background:linear-gradient(90deg,#6d8a4e,#e9a23a 35%,#e2502a 75%,#c81f14);margin-top:8px}
+.graus+div{display:flex;justify-content:space-between;color:var(--suave);font-size:12px}
+.tempo{position:fixed;right:28px;bottom:36px;width:min(430px,36vw);display:grid;grid-template-columns:auto 1fr;gap:4px 12px;align-items:center;background:var(--fundo);border:1px solid var(--linha);border-radius:14px;padding:10px 14px}
+.tempo button{grid-row:span 2;width:44px;height:44px;border-radius:50%;border:0;background:#eef4f8;color:#0b1a25;display:grid;place-items:center}
+.tempo svg{width:18px;height:18px;fill:currentColor}
+.tempo input{width:100%;margin:0;accent-color:#ffb45e;height:22px;cursor:pointer}
+.tempo .marcas{display:flex;justify-content:space-between;font-size:11.5px;color:var(--suave);font-variant-numeric:tabular-nums}
+.pino{position:fixed;left:0;top:0;background:none;border:0;padding:0 0 9px;transform-origin:50% 100%;font-weight:650;white-space:nowrap}
+.pino span{display:block;background:#eef4f8;color:#0b1a25;border-radius:8px;padding:4px 10px}
+.pino::after{content:"";position:absolute;left:50%;bottom:0;width:2px;height:9px;background:#eef4f8}
+.cartao{position:fixed;right:28px;top:50%;width:348px;max-height:calc(100vh - 190px);overflow:auto;background:var(--fundo);backdrop-filter:blur(14px);border:1px solid var(--linha);border-radius:16px;padding:22px;transform:translate(30px,calc(-50% - 38px));opacity:0;visibility:hidden;transition:opacity .5s,transform .5s,visibility .5s}
+.cartao.on{opacity:1;visibility:visible;transform:translate(0,calc(-50% - 38px))}
+.cartao h2{margin:0;font-size:21px}
+.cartao .agora{display:flex;align-items:baseline;gap:12px;margin:4px 0 14px}
+.cartao .agora b{font-size:52px;line-height:1.1;font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.cartao .agora span{color:var(--suave)}
+.recado{border-radius:12px;padding:14px;background:rgba(255,120,50,.15)}
+.recado.bom{background:rgba(80,190,130,.15)}
+.recado strong{display:block;font-size:17px;line-height:1.3;margin-bottom:5px}
+.recado p{margin:0}
+.dicas{margin:14px 0;padding:0;list-style:none}
+.dicas li{padding:7px 0;border-top:1px solid var(--linha)}
+.dicas li:first-child{border:0}
+.samu{display:block;text-align:center;background:#e2402f;color:#fff;text-decoration:none;font-weight:700;border-radius:10px;padding:12px}
+.cartao small{display:block;margin-top:12px;color:var(--suave);font-size:12px}
+.espera{position:fixed;inset:0;display:grid;place-items:center;background:#050b11;transition:opacity .8s;padding:30px;text-align:center}
+.espera.fim{opacity:0;pointer-events:none}
+@media(max-width:1240px){.tempo{left:28px;right:28px;width:auto;bottom:100px}}
+@media(max-width:760px){.topo,.linha,.barra,.fontes{left:12px}.topo{top:calc(12px + env(safe-area-inset-top))}.topo h1{font-size:19px}
+.linha{top:calc(66px + env(safe-area-inset-top));right:12px}.busca{flex:1;width:auto}.busca input{font-size:16px}.legenda .miolo{width:calc(100vw - 24px);max-height:52vh}
+.barra{bottom:calc(28px + env(safe-area-inset-bottom));right:12px;flex-wrap:nowrap}.barra button{min-height:44px;padding:8px 14px}#ir{flex:1;max-width:none}#bMais{display:block}
+.camadas{display:none;position:absolute;right:0;bottom:52px;width:210px;flex-direction:column;gap:6px;padding:8px;background:#0c1822;border:1px solid var(--linha);border-radius:14px;z-index:4}.barra.aberta .camadas{display:flex}.camadas button{text-align:left}
+.tempo{left:12px;right:12px;bottom:calc(80px + env(safe-area-inset-bottom));padding:7px 12px}.fontes{font-size:9.5px;bottom:calc(8px + env(safe-area-inset-bottom))}
+.cartao{right:12px;left:12px;width:auto;top:auto;bottom:calc(150px + env(safe-area-inset-bottom));max-height:56vh;padding:14px 16px;transform:translateY(30px)}.cartao.on{transform:none}
+.cartao h2{font-size:18px;padding-right:90px}.cartao .agora{margin:0 0 8px}.cartao .agora b{font-size:40px}.recado{padding:10px 12px}.recado strong{font-size:16px}.samu{margin-top:10px}
+#cMais{display:block;position:absolute;right:8px;top:6px;min-height:44px;padding:0 10px;background:none;border:0;color:#bfe3ff}
+.cartao:not(.cheio) :is(.dicas,.detalhes,small){display:none}}
+@media(max-height:480px){.topo{top:8px}.topo h1{font-size:18px}.cartao{top:12px;bottom:12px;right:12px;left:auto;width:270px;max-height:none;padding:14px 16px}.cartao,.cartao.on{transform:none}.tempo{left:12px;right:auto;width:300px;bottom:72px}.barra{bottom:22px;right:auto}.fontes{bottom:4px}.linha{top:62px;right:auto}.busca{width:240px;flex:none}.barra button{padding:7px 9px;font-size:14px}#ir{max-width:150px}.legenda .miolo{max-height:50vh;left:0;right:auto}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+</head>
+<body>
+<header class="topo"><h1>Raio-X do Clima</h1><p id="quando"></p></header>
+<canvas id="nomes" aria-hidden="true"></canvas>
+<button class="pino" id="pino"><span id="pinoNome"></span></button>
+<section class="cartao" id="cartao" aria-live="polite"></section>
+<div class="barra" id="barra">
+  <button class="ir" id="ir"></button>
+  <button id="bMais" aria-expanded="false" aria-controls="camadas">Camadas</button>
+  <div class="camadas" id="camadas">
+  <button id="bNuvem" aria-pressed="true">Nuvens</button>
+  <button id="bCalor" aria-pressed="true">Calor</button>
+  <button id="bRio" aria-pressed="true">Rios</button>
+  <button id="bNome" aria-pressed="true">Nomes</button>
+  <button id="bMov" aria-pressed="true">Movimento</button>
+  </div>
+</div>
+<div class="linha"><div class="busca"><input id="busca" type="search" role="combobox" aria-expanded="false" aria-controls="achados" aria-autocomplete="list" autocomplete="off" placeholder="Buscar cidade" aria-label="Buscar cidade">
+  <button id="aqui" aria-label="Usar minha localização" title="Usar minha localização"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button><ul id="achados" role="listbox" hidden></ul></div>
+<details class="legenda" id="legenda"><summary>Legenda</summary><div class="miolo">
+  <div class="graus"></div><div><span>31 °C ou menos</span><span>39 °C</span></div>
+  <div class="chave"><i style="background:linear-gradient(90deg,transparent,#ff7a2a,#ffe0a0)"></i><span>Ar quente andando com o vento</span></div>
+  <div class="chave"><i style="background:#e6ebf0"></i><span>Nuvem; o véu claro é nuvem alta e fina</span></div>
+  <div class="chave"><i style="background:#4ab4ff;height:4px"></i><span>Rio</span></div>
+  <h2>É dado</h2>
+  <p>Onde tem nuvem, chuva e trovoada, a temperatura e o sentido do vento a 1.500 m: previsão Open-Meteo, de 3 em 3 horas. Entre uma e outra, a passagem é suavizada. As horas são as de Brasília.</p>
+  <p>Relevo, imagem de satélite, limites, posição dos rios e das cidades.</p>
+  <h2>É desenho</h2>
+  <p>O formato de cada nuvem, os fios e as ondas de calor, os raios e as luzes das cidades. A velocidade está acelerada.</p>
+  <p>O relevo está mais alto e os rios mais largos que o real, para aparecerem de longe.</p>
+  <h2>Fontes</h2>
+  <p>Open-Meteo (CC BY 4.0), IBGE, INMET, Natural Earth, municipios-brasileiros (MIT), Terrain Tiles (AWS), Sentinel-2 cloudless por EOX (Copernicus 2016).</p>
+</div></details></div>
+<div class="tempo"><button id="toca" aria-label="Passar as horas"><svg viewBox="0 0 24 24"><path id="icone" d="M7 4l13 8-13 8z"/></svg></button>
+  <input id="hora" type="range" min="0" max="24" step="0.25" value="15" aria-label="Hora do dia">
+  <div class="marcas"><span>0h</span><span>6h</span><span>12h</span><span>18h</span><span>24h</span></div></div>
+<p class="fontes">Dados: Open-Meteo, IBGE, INMET, Natural Earth. Imagem: Sentinel-2 cloudless, EOX.</p>
+<div class="espera" id="espera">Montando o Brasil…</div>
+
+<script type="module">
+import * as THREE from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+
+const $ = id => document.getElementById(id), falhou = m => { $("espera").textContent = m; throw new Error(m); };
+const pegar = async u => { const r = await fetch(u); if (!r.ok) throw new Error(r.status + " em " + u); return r.json(); };
+const LEVE = matchMedia("(pointer:coarse)").matches || Math.min(innerWidth, innerHeight) < 600;      // celular e tablet: mesma cena com menos conta
+const [estadosGeo, ceu, rios, listaCidades] = await Promise.all(["../dados/mapas/brasil-estados.json", "../dados/ceu3d.json", "base/rios.json", "base/cidades.json"].map(pegar)).catch(() => falhou("Não consegui buscar a previsão agora. Confira a internet e abra de novo."));
+const cidades = listaCidades.map(([id, nome, uf, lat, lon, pop, cap]) => ({ id, nome, uf, lat, lon, pop, cap }));
+const D = { quando: ceu.quando, quadro: ceu.quadro, estados: estadosGeo.features.map(f => ({ uf: f.properties.uf, g: f.geometry })), rios, cidades,
+  ceu: { N: ceu.N, horas: ceu.horas, quadros: ceu.quadros.map(q => Object.fromEntries(Object.entries(q).map(([v, l]) => { const a = Array(ceu.N ** 2).fill(null); ceu.pontos.forEach((k, i) => a[k] = l[i]); return [v, a]; }))) } };
+const { O, S, LADO } = D.quadro, MEIO = LADO / 2, CX = O + MEIO, CY = S + MEIO;
+const X = lon => lon - CX, Z = lat => CY - lat;
+const ALT = .24;                 // unidades por km de altitude (exagero proposital)
+// Andar das nuvens: no pouso ele desce para as nuvens ficarem perto da cidade
+
+let renderer; try { renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: "high-performance" }); } catch { falhou("Este aparelho não consegue abrir o mapa 3D. O mapa comum funciona: volte para a página inicial."); }
+renderer.autoClear = false;
+document.body.prepend(renderer.domElement);
+renderer.extensions.get("OES_texture_float_linear");
+const cena = new THREE.Scene(), camera = new THREE.PerspectiveCamera(34, 1, .05, 300);
+
+/* ---------- Texturas ---------- */
+const meio = f => { const h = new Uint16Array(f.length); for (let i = 0; i < f.length; i++) h[i] = THREE.DataUtils.toHalfFloat(f[i]); return h; };   // meia precisão: todo celular sabe suavizar
+function texAltura(f, N) {
+  const t = new THREE.DataTexture(meio(f), N, N, THREE.RedFormat, THREE.HalfFloatType);
+  t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true; t.f = f; t.N = N; return t;
+}
+const figura = u => new Promise((ok, erro) => { const i = new Image(); i.crossOrigin = "anonymous"; i.onload = () => ok(i); i.onerror = () => erro(new Error("imagem " + u)); i.src = u; });
+const pontosDe = (w, h, fn) => { const c = document.createElement("canvas"); c.width = w; c.height = h; const g = c.getContext("2d", { willReadFrequently: true }); fn(g); return g.getImageData(0, 0, w, h).data; };
+async function texFoto(src) {
+  const t = await new THREE.TextureLoader().loadAsync(src);
+  t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
+}
+const [imgAlt, tFoto] = await Promise.all([figura("base/relevo.png"), texFoto(`base/satelite-${LEVE ? 2048 : 4096}.jpg`)]).catch(() => falhou("Não consegui carregar o relevo. Confira a internet e abra de novo."));
+const tAlt = (() => { const N = imgAlt.width, p = pontosDe(N, N, g => g.drawImage(imgAlt, 0, 0)), f = new Float32Array(N * N); for (let i = 0; i < f.length; i++) f[i] = (p[i * 4] * 256 + p[i * 4 + 1]) / 8000; return texAltura(f, N); })();
+const vazia = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1); vazia.needsUpdate = true;
+const altKm = (lon, lat) => {
+  const n = tAlt.N, i = Math.min(n - 1, Math.max(0, Math.floor((lon - O) / LADO * n))), j = Math.min(n - 1, Math.max(0, Math.floor((lat - S) / LADO * n)));
+  return tAlt.f[j * n + i];
+};
+
+const aneis = D.estados.flatMap(e => (e.g.type === "Polygon" ? [e.g.coordinates] : e.g.coordinates).flat()).filter(a => a[0][0] < O + LADO);
+function desenho(px, fn) { const c = document.createElement("canvas"); c.width = c.height = px; fn(c.getContext("2d"), px); return c; }
+const trilhar = (g, px) => { g.beginPath(); for (const a of aneis) { a.forEach(([x, y], i) => g[i ? "lineTo" : "moveTo"]((x - O) / LADO * px, (S + LADO - y) / LADO * px)); g.closePath(); } };
+const cMapa = desenho(LEVE ? 2048 : 4096, (g, p) => {
+  g.fillStyle = "#000"; g.fillRect(0, 0, p, p); trilhar(g, p);
+  g.fillStyle = "#f00"; g.fill("evenodd");
+  g.globalCompositeOperation = "lighter"; g.strokeStyle = "#0f0"; g.lineWidth = p / 1024; g.lineJoin = "round"; g.stroke();
+});
+const tMapa = new THREE.CanvasTexture(cMapa); tMapa.anisotropy = 8;
+const cHalo = desenho(512, (g, p) => { g.fillStyle = "#000"; g.fillRect(0, 0, p, p); g.filter = "blur(9px)"; trilhar(g, p); g.fillStyle = "#fff"; g.fill("evenodd"); });
+const tHalo = new THREE.CanvasTexture(cHalo);
+const halo = cHalo.getContext("2d").getImageData(0, 0, 512, 512).data;
+
+/* Céu: um quadro a cada 3 h. A = baixa, média, alta, temporal · B = calor, chuva · V = vento a uns 1.500 m */
+const NC = D.ceu.N, NT = 256, HS = D.ceu.horas, CEUS = D.ceu.quadros, VEL = .0052;
+const lim = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), suave = (a, b, x) => { x = lim((x - a) / (b - a)); return x * x * (3 - 2 * x); };
+const haloEm = (x, z) => { const i = Math.floor((x + MEIO) / LADO * 512), j = Math.floor((z + MEIO) / LADO * 512); return i < 0 || j < 0 || i > 511 || j > 511 ? 0 : halo[(j * 512 + i) * 4]; };
+const ventos = CEUS.map(c => { const g = new Float32Array(NC * NC * 2); for (let k = 0; k < NC * NC; k++) { const v = c.wind_speed_850hPa[k]; if (v == null) continue; const a = c.wind_direction_850hPa[k] * Math.PI / 180, m = v / 3.6 * VEL; g[k * 2] = -Math.sin(a) * m; g[k * 2 + 1] = Math.cos(a) * m; } return g; });
+const dA = CEUS.map(() => new Uint8Array(NT * NT * 4)), dB = CEUS.map(() => new Uint8Array(NT * NT * 4)), dV = CEUS.map(() => new Float32Array(NT * NT * 4));
+for (let j = 0; j < NT; j++) for (let i = 0; i < NT; i++) {
+  const gx = (i + .5) / NT * NC - .5, gy = (j + .5) / NT * NC - .5, ks = [], ps = []; let w = 0;
+  for (let b = Math.floor(gy) - 1; b <= Math.floor(gy) + 2; b++) for (let a = Math.floor(gx) - 1; a <= Math.floor(gx) + 2; a++) {
+    const k = b * NC + a; if (a < 0 || b < 0 || a >= NC || b >= NC || CEUS[0].temperature_2m[k] == null) continue;
+    const p = Math.exp(-((a - gx) ** 2 + (b - gy) ** 2) / .75); ks.push(k); ps.push(p); w += p;
+  }
+  if (!w) continue;
+  const borda = suave(.03, .5, halo[((511 - Math.floor(j * 2)) * 512 + i * 2) * 4] / 255), q = (j * NT + i) * 4;
+  CEUS.forEach((c, n) => {
+    let s0 = 0, s1 = 0, s2 = 0, s3 = 0, s4 = 0, s5 = 0, u = 0, v = 0;
+    for (let e = 0; e < ks.length; e++) { const k = ks[e], p = ps[e] / w, ch = c.precipitation[k] || 0;
+      s0 += p * c.cloud_cover_low[k]; s1 += p * c.cloud_cover_mid[k]; s2 += p * c.cloud_cover_high[k]; s3 += p * Math.max(lim(ch / 5), c.weather_code[k] >= 95 ? .75 : 0);
+      s4 += p * c.temperature_2m[k]; s5 += p * lim(ch / 4); u += p * ventos[n][k * 2]; v += p * ventos[n][k * 2 + 1]; }
+    dA[n].set([s0 * 2.55 * borda, s1 * 2.55 * borda, s2 * 2.55 * borda, s3 * 255 * borda], q); dB[n].set([255 * suave(31, 39, s4), 255 * lim(s5) * borda, 0, 255], q); dV[n].set([u, v, 0, 1], q);
+  });
+}
+const texCeu = (d, tipo) => { const t = new THREE.DataTexture(tipo === THREE.HalfFloatType ? meio(d) : d, NT, NT, THREE.RGBAFormat, tipo); t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true; return t; };
+const tA = dA.map(d => texCeu(d, THREE.UnsignedByteType)), tB = dB.map(d => texCeu(d, THREE.UnsignedByteType)), tV = dV.map(d => texCeu(d, THREE.HalfFloatType));
+const rtCeu = [0, 1, 2].map(() => new THREE.WebGLRenderTarget(NT, NT, { type: THREE.HalfFloatType, depthBuffer: false }));
+
+/* ---------- Ruído 3D que se repete sem emenda ---------- */
+const tri = new THREE.Mesh(new THREE.BufferGeometry().setAttribute("position", new THREE.BufferAttribute(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3)));
+tri.frustumCulled = false;
+const cenaTri = new THREE.Scene().add(tri), camTri = new THREE.Camera();
+const VT = "varying vec2 vUv; void main(){ vUv=position.xy*.5+.5; gl_Position=vec4(position.xy,0.,1.); }";
+const passe = (mat, alvo, camada) => { tri.material = mat; renderer.setRenderTarget(alvo, camada); renderer.render(cenaTri, camTri); };
+const NR = 96, ruido = new THREE.WebGL3DRenderTarget(NR, NR, NR, { depthBuffer: false });
+Object.assign(ruido.texture, { wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, wrapR: THREE.RepeatWrapping, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter });
+const mRuido = new THREE.ShaderMaterial({
+  depthTest: false, depthWrite: false, uniforms: { fatia: { value: 0 } }, vertexShader: VT, fragmentShader: `
+  varying vec2 vUv; uniform float fatia;
+  vec3 h3(vec3 p){ uvec3 q=uvec3(ivec3(p))*uvec3(1597334673u,3812015801u,2798796415u); uint n=q.x^q.y^q.z; return vec3(uvec3(n*1597334673u,n*3812015801u,n*2798796415u)>>8)/16777215.; }
+  float worley(vec3 p,float f){ p*=f; vec3 c=floor(p),r=p-c; float d=1.; for(int x=-1;x<2;x++)for(int y=-1;y<2;y++)for(int z=-1;z<2;z++){ vec3 o=vec3(x,y,z),v=o+h3(mod(c+o,f))-r; d=min(d,dot(v,v)); } return 1.-sqrt(d); }
+  float g(vec3 c,vec3 o,vec3 r,float f){ return dot(h3(mod(c+o,f))*2.-1.,r-o); }
+  float perlin(vec3 p,float f){ p*=f; vec3 c=floor(p),r=p-c,u=r*r*r*(r*(r*6.-15.)+10.);
+    return mix(mix(mix(g(c,vec3(0,0,0),r,f),g(c,vec3(1,0,0),r,f),u.x),mix(g(c,vec3(0,1,0),r,f),g(c,vec3(1,1,0),r,f),u.x),u.y),
+               mix(mix(g(c,vec3(0,0,1),r,f),g(c,vec3(1,0,1),r,f),u.x),mix(g(c,vec3(0,1,1),r,f),g(c,vec3(1,1,1),r,f),u.x),u.y),u.z); }
+  void main(){ vec3 p=vec3(vUv,fatia);
+    float pe=0.,a=.5; for(float f=4.;f<33.;f*=2.){ pe+=a*perlin(p,f); a*=.55; } pe=clamp(pe*.95+.5,0.,1.);
+    float w1=worley(p,4.)*.625+worley(p,8.)*.25+worley(p,16.)*.125, w2=worley(p,8.)*.625+worley(p,16.)*.25+worley(p,32.)*.125;
+    float pw=clamp((pe-(w1-1.))/(2.-w1)*1.,0.,1.); pw=mix(pe,w1,.55);
+    gl_FragColor=vec4(pw,w1,w2,pe); }` });
+for (let i = 0; i < NR; i++) { mRuido.uniforms.fatia.value = (i + .5) / NR; passe(mRuido, ruido, i); }
+
+/* ---------- Valores compartilhados e forma das nuvens ---------- */
+const sol = new THREE.Vector3(-.62, .62, -.42).normalize();
+const noQuadro = c => c && c.lon < O + LADO, porId = id => cidades.find(c => c.id === +id), lembrar = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch { return null; } };
+const pedida = porId(location.hash.match(/m=(\d{7})/)?.[1]);
+let cid = [pedida, porId(lembrar("raiox3d_cidade")), porId(3134400)].find(noQuadro);
+const foco = new THREE.Vector3(X(cid.lon), 0, Z(cid.lat));
+const U = {
+  t: { value: 0 }, sol: { value: sol }, ruido: { value: ruido.texture }, ceuA: { value: rtCeu[0].texture }, ceuB: { value: rtCeu[1].texture }, mapa: { value: tMapa }, halo: { value: tHalo },
+  alt: { value: tAlt }, alt2: { value: vazia }, foto: { value: tFoto }, foto2: { value: vazia },
+  perto: { value: new THREE.Vector3(0, 0, 1) },
+  Y0: { value: .8 }, Y1: { value: 2.7 }, qN: { value: Array(17).fill(.5) }, qV: { value: Array(17).fill(.5) }, olhoG: { value: new THREE.Vector3() }, vento: { value: rtCeu[2].texture }, hora: { value: 15 }, rio: { value: 1 },
+  dist: { value: 60 }, sombras: { value: null }, foco: { value: foco }, kc: { value: 1 }, tem2: { value: 0 }, abre: { value: 0 }, nuvem: { value: 1 }, calor: { value: 1 }, raio: { value: new THREE.Vector4(0, 1.4, 0, 0) }
+};
+const COMUM = `
+  precision highp sampler3D;
+  uniform float t,abre,nuvem,calor,hora,kc,tem2; uniform vec3 sol,foco,perto; uniform vec4 raio;
+  uniform sampler3D ruido; uniform float dist; uniform sampler2D sombras,ceuA,ceuB,mapa,halo,alt,alt2,foto,foto2;
+  uniform float Y0,Y1,qN[17],qV[17]; uniform vec3 olhoG; uniform vec2 dirV; uniform sampler2D vento;
+  const float LADO=${LADO.toFixed(1)}, ALT=${ALT}, VEU=.085;
+  // claridade pela hora solar de cada longitude: anoitece primeiro no Nordeste
+  float dia(float x){ float h=hora+(x+${(CX + 45).toFixed(2)})/15.; return smoothstep(5.1,6.9,h)*(1.-smoothstep(17.4,19.2,h)); }
+  vec3 corSol(float d){ return mix(vec3(1.,.46,.2),vec3(1.,.93,.82),smoothstep(.25,.95,d)); }
+  vec2 emUv(vec2 xz){ return vec2(xz.x,-xz.y)/LADO+.5; }
+  float pertoPeso(vec2 uv,out vec2 u2){ u2=(uv-perto.xy)/perto.z; vec2 b=smoothstep(0.,.2,u2)*(1.-smoothstep(.8,1.,u2)); return b.x*b.y*tem2*max(abre,1.-smoothstep(7.,20.,dist)); }
+  float altura(vec2 uv){ vec2 u2; float w=pertoPeso(uv,u2), a=texture(alt,uv).r; return w>0. ? mix(a,texture(alt2,u2).r,w) : a; }
+  float rem(float v,float a,float b){ return clamp((v-a)/(b-a),0.,1.); }
+  float corte(float q[17],float c){ float x=clamp(c,0.,1.)*16.; int i=int(min(floor(x),15.)); return mix(q[i],q[i+1],x-float(i)); }
+  float grande(vec3 q,float l){ return textureLod(ruido,q*vec3(.17,.26,.17),0.).r*.78+l; }
+  float larga(vec3 q){ return textureLod(ruido,q*vec3(.047,.06,.047)+.37,0.).a*.22; }
+  float veu(vec3 q){ return textureLod(ruido,q*vec3(.07,.2,.15)+.6,0.).r; }
+  float densidade(vec3 p,bool fino){
+    vec2 uv=emUv(p.xz); if(uv.x<0.||uv.y<0.||uv.x>1.||uv.y>1.) return 0.;
+    vec4 c=textureLod(ceuA,uv,0.)*nuvem; float h=(p.y-Y0)/(Y1-Y0);
+    if(max(max(c.x,c.y),max(c.z,c.w))<.03||h<0.||h>1.) return 0.;
+    if(abre>.01){ vec3 e=olhoG-foco; float s=clamp(dot(p-foco,e)/dot(e,e),0.,1.); c*=1.-abre*(1.-smoothstep(.17,.4,length(p-foco-e*s)/kc)); }
+    float k=mix(1.,max(1.,2.4/kc),abre); vec2 v=textureLod(vento,uv,0.).rg;
+    float f1=fract(t/22.), f2=fract(t/22.+.5), w1=1.-abs(2.*f1-1.);
+    vec3 q0=(p-foco)*k+foco, a=q0, b=q0+vec3(3.7,0.,1.9); a.xz-=v*(f1-.5)*22.*k; b.xz-=v*(f2-.5)*22.*k;
+    float topo=mix(.3,.98,smoothstep(.12,.7,c.w)), base=clamp(c.x+c.w*1.3,0.,1.), baixa=0., media=0., alta=0.;
+    float l=h<.98?larga(q0):0.; if(h<.7&&max(base,c.y)>.03){
+      float n1=grande(a,l), n2=grande(b,l), lb=corte(qN,base), lm=corte(qN,c.y);
+      baixa=mix(rem(n2,lb-.01,lb+.13),rem(n1,lb-.01,lb+.13),w1)*smoothstep(0.,.05,h)*(1.-smoothstep(topo*.45,topo,h+(.5-mix(n2,n1,w1))*.25))*step(.03,base);
+      media=mix(rem(n2,lm-.01,lm+.15),rem(n1,lm-.01,lm+.15),w1)*smoothstep(.42,.5,h)*(1.-smoothstep(.54,.68,h))*step(.03,c.y);
+    } else if(h<topo&&base>.03){ float n1=grande(a,l), n2=grande(b,l), lb=corte(qN,base); baixa=mix(rem(n2,lb,lb+.13),rem(n1,lb,lb+.13),w1)*(1.-smoothstep(topo*.45,topo,h+(.5-mix(n2,n1,w1))*.25)); }
+    if(h>.76&&c.z>.03){ float la=corte(qV,c.z); alta=mix(rem(veu(b),la-.02,la+.3),rem(veu(a),la-.02,la+.3),w1)*smoothstep(.76,.86,h)*(1.-smoothstep(.9,1.,h)); }
+    if(fino){ float w=textureLod(ruido,a*vec3(.62,.8,.62)+vec3(0.,-t*.01,0.),0.).b*.7+textureLod(ruido,a*vec3(1.7,1.9,1.7),0.).b*.3, r=(1.-w)*.75;
+      baixa=rem(baixa,r*(1.-baixa*.55),1.); media=rem(media,r*.8*(1.-media*.55),1.); alta*=.45+.8*w; }
+    return max(max(baixa,media*.5),alta*VEU*(1.+abre));
+  }`;
+
+/* Hora escolhida: mistura os dois quadros vizinhos e poe o sol (ou a lua) no lugar */
+const mMistura = new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: { a: { value: null }, b: { value: null }, f: { value: 0 } }, vertexShader: VT, fragmentShader: "varying vec2 vUv; uniform sampler2D a,b; uniform float f; void main(){ gl_FragColor=mix(texture2D(a,vUv),texture2D(b,vUv),f); }" });
+let horaPintada = -1;
+function porHora(h) {
+  if (Math.abs(h - horaPintada) < .004) return; horaPintada = h; U.hora.value = h;
+  let n = 0; while (n < HS.length - 2 && h >= HS[n + 1]) n++;
+  mMistura.uniforms.f.value = lim((h - HS[n]) / (HS[n + 1] - HS[n]));
+  [tA, tB, tV].forEach((t, i) => { mMistura.uniforms.a.value = t[n]; mMistura.uniforms.b.value = t[n + 1]; passe(mMistura, rtCeu[i]); });
+  const a = (h - 12) * Math.PI / 12, d = suave(5, 6.6, h) * (1 - suave(17.8, 19.4, h));
+  sol.set(-Math.sin(a) * d - .4 * (1 - d), Math.max(.3, Math.cos(a)) * d + .7 * (1 - d), -.36).normalize();
+}
+const quadroPerto = h => HS.reduce((m, v, i) => Math.abs(v - h) < Math.abs(HS[m] - h) ? i : m, 0), Q15 = quadroPerto(15);
+{ let sx = 0, sz = 0; CEUS[Q15].temperature_2m.forEach((t, k) => { if (t > 32) { sx += ventos[Q15][k * 2]; sz += ventos[Q15][k * 2 + 1]; } }); const r = Math.hypot(sx, sz) || 1; U.dirV = { value: new THREE.Vector2(sx / r, sz / r) }; }
+function ventoEm(x, z, n) {
+  const gx = (x + MEIO) / LADO * NC - .5, gy = (MEIO - z) / LADO * NC - .5; let u = 0, v = 0, w = 0;
+  for (let b = Math.floor(gy) - 1; b <= Math.floor(gy) + 2; b++) for (let a = Math.floor(gx) - 1; a <= Math.floor(gx) + 2; a++) {
+    const k = b * NC + a; if (a < 0 || b < 0 || a >= NC || b >= NC || CEUS[n].temperature_2m[k] == null) continue;
+    const p = Math.exp(-((a - gx) ** 2 + (b - gy) ** 2) / 1.6); w += p; u += p * ventos[n][k * 2]; v += p * ventos[n][k * 2 + 1];
+  }
+  return w ? [u / w, v / w] : [0, 0];
+}
+porHora(15);
+/* Mede o ruido para que "40% de nuvem na previsao" ocupe mesmo 40% do ceu */
+{
+  const rt = new THREE.WebGLRenderTarget(128, 128, { depthBuffer: false }), px = new Uint8Array(128 * 128 * 4);
+  passe(new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: U, vertexShader: VT, fragmentShader: `${COMUM} varying vec2 vUv; void main(){ vec3 p=vec3((vUv.x-.5)*LADO,0.,(vUv.y-.5)*LADO); float a=0.,b=0.; for(int i=0;i<4;i++){ vec3 e=p+vec3(0.,.9+float(i)*.11,0.); a=max(a,grande(e,larga(e))); b=max(b,veu(p+vec3(0.,2.3+float(i)*.1,0.))); } vec2 e=clamp(vec2(a,b)*.5,0.,.999)*255.; gl_FragColor=vec4(floor(e.x)/255.,fract(e.x),floor(e.y)/255.,fract(e.y)); }` }), rt);
+  renderer.readRenderTargetPixels(rt, 0, 0, 128, 128, px); rt.dispose();
+  for (const [c, n] of [[0, "qN"], [2, "qV"]]) { const v = []; for (let i = c; i < px.length; i += 4) v.push((px[i] + px[i + 1] / 255) / 255 * 2); v.sort((a, b) => b - a); U[n].value = Array.from({ length: 17 }, (_, i) => v[Math.min(v.length - 1, Math.floor(i / 16 * v.length))]); }
+}
+
+/* ---------- Relevo ---------- */
+const chao = new THREE.Mesh(new THREE.PlaneGeometry(LADO, LADO, LEVE ? 380 : 700, LEVE ? 380 : 700).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({
+  uniforms: U, vertexShader: `${COMUM} varying vec3 vP; void main(){ vP=position; vP.y=altura(emUv(position.xz))*ALT; gl_Position=projectionMatrix*viewMatrix*vec4(vP,1.); }`,
+  fragmentShader: `${COMUM} varying vec3 vP;
+  void main(){
+    vec2 uv=emUv(vP.xz); vec4 m=texture(mapa,uv); vec2 fu; float fora=1.; if(m.r<.5){ fora=pertoPeso(uv,fu)*abre; if(fora<.02) discard; }   // no pouso, o mar e os vizinhos aparecem pela imagem
+    float q=texture(ceuB,uv).r*calor;
+    float on=texture(ruido,vec3(vP.xz*.5,t*.05)).g;
+    vec2 treme=(vec2(on,texture(ruido,vec3(vP.zx*.5,t*.05+.5)).g)-.5)*q*.0012*(1.-abre);
+    vec2 u2; float w=pertoPeso(uv,u2);
+    vec3 cor=texture(foto,uv+treme).rgb; if(w>0.) cor=mix(cor,texture(foto2,u2).rgb,w);
+    float cinza=dot(cor,vec3(.3,.6,.1)); cor=max(vec3(0.),mix(vec3(cinza),cor,mix(1.25,1.,w)))*mix(1.5,1.7,w)+.004;
+    float e=mix(1./1024.,min(1./1024.,max(kc,1.)/2600.),w), k=ALT*mix(2.1,.85,w)/(2.*e*LADO);
+    vec3 n=normalize(vec3(-(altura(uv+vec2(e,0.))-altura(uv-vec2(e,0.)))*k,1.,(altura(uv+vec2(0.,e))-altura(uv-vec2(0.,e)))*k));
+    float s=texture(sombras,uv).r;
+    float sombra=mix(.34,1.,exp(-s*1.5));
+    float dif=max(dot(n,sol),0.);
+    float dd=dia(vP.x); vec3 luz=(corSol(dd)*3.1*dd+vec3(.30,.44,.78)*.55*(1.-dd))*dif*sombra+mix(vec3(.05,.085,.17),vec3(.24,.36,.52),dd)*(.55+.45*n.y);
+    cor*=luz;
+    float onda=.5+.5*sin(dot(vP.xz,dirV)*.62-t*.75+on*2.2); float massa=q*(.6+.5*(on-.4)+.34*onda*onda*(1.-abre));
+    vec3 brasa=mix(vec3(1.,.42,.06),vec3(.95,.07,.02),smoothstep(.2,.75,massa));
+    cor=mix(cor,brasa*mix(.4,1.,dd)*(.35+.8*dif*mix(.6,1.,sombra)),clamp(massa,0.,1.)*mix(.07,.74,(1.-abre)*smoothstep(1.5,14.,dist)));
+    cor=mix(cor,vec3(mix(.4,.95,dd)),mix(m.g*.34,smoothstep(.8,1.,m.g)*.05,w));
+    cor*=1.-.72*abre*smoothstep(.24,.8,length(vP.xz-foco.xz)/kc);
+    gl_FragColor=m.r<.5?vec4(cor*fora*.62,fora):vec4(cor,1.); }` }));
+chao.frustumCulled = false; cena.add(chao);
+
+/* Parede da maquete: só as arestas que não são divididas entre dois estados */
+{
+  const conta = new Map(), chave = p => p[0].toFixed(3) + "," + p[1].toFixed(3);
+  for (const a of aneis) for (let i = 1; i < a.length; i++) {
+    const p = chave(a[i - 1]), q = chave(a[i]); if (p === q) continue;
+    const k = p < q ? p + "|" + q : q + "|" + p; conta.has(k) ? conta.set(k, null) : conta.set(k, [a[i - 1], a[i]]);
+  }
+  const v = [], fundo = -1.05;
+  for (const e of conta.values()) if (e) {
+    const [[x1, y1], [x2, y2]] = e, a = altKm(x1, y1) * ALT, b = altKm(x2, y2) * ALT;
+    v.push(X(x1), a, Z(y1), X(x1), fundo, Z(y1), X(x2), b, Z(y2), X(x2), b, Z(y2), X(x1), fundo, Z(y1), X(x2), fundo, Z(y2));
+  }
+  const g = new THREE.BufferGeometry().setAttribute("position", new THREE.BufferAttribute(new Float32Array(v), 3)); g.computeVertexNormals();
+  const parede = new THREE.Mesh(g, new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: U,
+    vertexShader: "varying vec3 vP,vN; void main(){ vP=position; vN=normal; gl_Position=projectionMatrix*viewMatrix*vec4(position,1.); }",
+    fragmentShader: `${COMUM} varying vec3 vP,vN; void main(){ float f=clamp(-vP.y/1.05,0.,1.), l=.35+.65*abs(dot(normalize(vN),sol));
+      float veio=texture(ruido,vec3(vP.x*.12,vP.y*1.6,vP.z*.12)).r;
+      vec3 c=mix(vec3(.23,.13,.075),vec3(.045,.05,.065),smoothstep(0.,.75,f+(veio-.5)*.5)); c=mix(c,vec3(.15,.2,.09),1.-smoothstep(.0,.06,f));
+      gl_FragColor=vec4(c*l*1.25*mix(.32,1.,dia(vP.x))*(1.-.9*abre),1.); }` }));
+  parede.frustumCulled = false; cena.add(parede); window.ARESTAS = v.length / 18;
+}
+/* Luz fraca embaixo da maquete */
+const base = new THREE.Mesh(new THREE.PlaneGeometry(LADO * 1.12, LADO * 1.12).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({
+  uniforms: U, transparent: true, depthWrite: false, vertexShader: "varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*viewMatrix*vec4(position+vec3(0.,-2.2,0.),1.); }",
+  fragmentShader: `${COMUM} varying vec2 vUv; void main(){ float h=texture(halo,vUv).r; gl_FragColor=vec4(vec3(.014,.05,.085)*h,h*.6); }` }));
+cena.add(base);
+
+/* Ar quente em movimento: fios que nascem onde passa de 32 graus e seguem o vento da previsao daquele horario */
+const fios = (() => {
+  const M = 30, passoG = LADO / NC, dir = U.dirV.value, prontos = new Map();
+  function montar(n) {
+    const quentes = []; CEUS[n].temperature_2m.forEach((t, k) => { if (t > 32) quentes.push(k); });
+    let sem = 7; const sorte = () => (sem = (sem * 16807) % 2147483647) / 2147483647, pos = [], ladoV = [], dado = [], ind = [];
+    function fio(x, z, comp, largura, local) {
+      const x0 = x, z0 = z, pts = [];
+      for (let i = 0; i < M; i++) {
+        const [u, v] = ventoEm(x, z, n), r = Math.hypot(u, v) || 1, ond = Math.sin(i * .5 + x0 * 3) * .16;
+        if (i && haloEm(x, z) < 121) break;
+        pts.push([x, z, u / r, v / r]); x += (u / r - v / r * ond) * comp / M; z += (v / r + u / r * ond) * comp / M;
+      }
+      if (pts.length < 9) return;
+      const b0 = pos.length / 3, fase = local ? sorte() : (((x0 * dir.x + z0 * dir.y) / -11 + sorte() * .22) % 1 + 1) % 1;
+      pts.forEach(([a, b, u, v], i) => {
+        const s = i / (pts.length - 1), y = altKm(a + CX, CY - b) * ALT + (local ? (.05 + s * .1) * U.kc.value : .2 + s * s * .75);
+        for (const l of [-1, 1]) { pos.push(a, y, b); ladoV.push(-v * l * largura, u * l * largura, l); dado.push(s, fase, local); }
+        if (i) { const q = b0 + i * 2; ind.push(q - 2, q - 1, q, q, q - 1, q + 1); }
+      });
+    }
+    for (let i = 0, tot = Math.min(330, quentes.length * 2); i < tot; i++) { const k = quentes[Math.floor(sorte() * quentes.length)]; fio((k % NC + sorte()) * passoG - MEIO, MEIO - (Math.floor(k / NC) + sorte()) * passoG, 3.2 + sorte() * 3, .07 + sorte() * .12, 0); }
+    const r = U.kc.value; for (let i = 0; i < 46; i++) fio(foco.x + (sorte() - .5) * 2.6 * r, foco.z + (sorte() - .5) * 2.2 * r, (.9 + sorte() * .8) * r, (.012 + sorte() * .014) * r, 1);
+    const g = new THREE.BufferGeometry(); g.setIndex(ind);
+    for (const [m, a] of [["position", pos], ["lado", ladoV], ["dado", dado]]) g.setAttribute(m, new THREE.BufferAttribute(new Float32Array(a), 3));
+    return g;
+  }
+  const geo = n => { if (!prontos.has(n)) prontos.set(n, montar(n)); return prontos.get(n); };
+  const uFio = { ...U, vivo: { value: 1 } };
+  const m = new THREE.Mesh(geo(Q15), new THREE.ShaderMaterial({ uniforms: uFio, side: THREE.DoubleSide, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    vertexShader: `${COMUM} attribute vec3 lado,dado; varying vec4 v; varying float quente; void main(){ v=vec4(dado,lado.z); quente=smoothstep(.0,.12,textureLod(ceuB,emUv(position.xz),0.).r); float f=1.-.75*pow(1.-dado.x,1.5); gl_Position=projectionMatrix*viewMatrix*vec4(position+vec3(lado.x,0.,lado.y)*f,1.); }`,
+    fragmentShader: `uniform float t,calor,abre,vivo; varying vec4 v; varying float quente; void main(){ float c=fract(t*.11+v.y)*1.5, d=c-v.x; if(d<0.) discard;
+      float a=exp(-d*2.7)*smoothstep(0.,.025,d)*(1.-v.w*v.w)*smoothstep(0.,.12,v.x)*(1.-smoothstep(.82,1.,v.x));
+      a*=vivo*quente*calor*mix(1.-smoothstep(.1,.6,abre),abre*.55,v.z); vec3 k=mix(vec3(1.,.2,.03),vec3(1.,.72,.3),exp(-d*9.)); gl_FragColor=vec4(k*a*mix(1.9,.8,v.z),a*.8); }` }));
+  m.frustumCulled = false; m.renderOrder = 3; cena.add(m); let feito = Q15;
+  const passar = (h, dt) => { const n = quadroPerto(h), v = uFio.vivo; if (n !== feito) { v.value -= dt * 3; if (v.value <= 0) { v.value = 0; m.geometry = geo(n); feito = n; } } else v.value = Math.min(1, v.value + dt * 2); };
+  passar.refazer = () => { for (const g of prontos.values()) g.dispose(); prontos.clear(); m.geometry = geo(feito); };
+  return passar;
+})();
+
+/* Rios: fita que afina quando a camera chega perto; de perto quem mostra o rio e a propria imagem de satelite */
+const nomesRio = [];
+{
+  const MEIA = { 1: .15, 2: .11, 3: .1, 4: .085, 5: .075, 6: .058, 7: .046, 8: .034 }, CERTO = { "Purús": "Purus", "Corumba": "Corumbá", "Jiparaná": "Ji-Paraná", "Uruguay": "Uruguai", "Velhas": "das Velhas", "Mortes": "das Mortes", "Contas": "de Contas", "Indaiá": "São Francisco", "Paraiba": "Paraíba do Sul", "Ribeira": "Ribeira de Iguape", "Putumayo": "Içá" };   // a base chama de Indaia o alto Sao Francisco
+  const pos = [], lad = [], inf = [], ind = [];
+  for (const r of D.rios) {
+    const partes = []; let at = [];
+    for (const [lon, lat] of r.p) { const x = X(lon), z = Z(lat); if (haloEm(x, z) > 104) at.push([x, z]); else { if (at.length > 2) partes.push(at); at = []; } }
+    if (at.length > 2) partes.push(at);
+    for (let p of partes) {
+      const cota = l => l.reduce((a, [x, z]) => a + altKm(x + CX, CY - z), 0) / l.length, t = Math.max(1, Math.floor(p.length * .15));
+      if (cota(p.slice(0, t)) < cota(p.slice(-t))) p = p.slice().reverse();      // corre do alto para o baixo
+      let ac = 0, prox = 2.2; const b0 = pos.length / 3;
+      p.forEach(([x, z], i) => {
+        const a = p[Math.max(0, i - 1)], b = p[Math.min(p.length - 1, i + 1)], dx = b[0] - a[0], dz = b[1] - a[1], m = Math.hypot(dx, dz) || 1, y = altKm(x + CX, CY - z) * ALT;
+        if (i) ac += Math.hypot(x - a[0], z - a[1]);
+        for (const l of [-1, 1]) { pos.push(x, y, z); lad.push(-dz / m * l, dx / m * l, l); inf.push(ac, MEIA[Math.max(1, r.ordem)]); }
+        if (i) { const q = b0 + i * 2; ind.push(q - 2, q - 1, q, q, q - 1, q + 1); }
+        if (r.nome && r.nome !== "Braco Menor" && ac > prox && haloEm(x, z) > 170) { prox = ac + 7; const n = r.nome === "Amazonas" && x + CX < -60 ? "Solimões" : CERTO[r.nome] || r.nome; nomesRio.push({ txt: /^Rio /.test(n) ? n : "Rio " + n, x, y: y + .03, z, ate: r.ordem <= 2 ? 60 : r.ordem <= 5 ? 42 : r.ordem <= 7 ? 25 : 15, desde: 0, tipo: "rio", prio: 400 - r.ordem * 20 }); }
+      });
+    }
+  }
+  const g = new THREE.BufferGeometry(); g.setIndex(ind);
+  for (const [n, a, k] of [["position", pos, 3], ["lad", lad, 3], ["inf", inf, 2]]) g.setAttribute(n, new THREE.BufferAttribute(new Float32Array(a), k));
+  const m = new THREE.Mesh(g, new THREE.ShaderMaterial({ uniforms: U, side: THREE.DoubleSide, transparent: true, depthWrite: false,
+    vertexShader: `${COMUM} attribute vec3 lad; attribute vec2 inf; varying vec3 v; varying float px; void main(){ float e=pow(clamp(dist/63.,.03,2.2),.85); v=vec3(inf.x,lad.z,position.x); px=inf.y; gl_Position=projectionMatrix*viewMatrix*vec4(position+vec3(lad.x*inf.y*e,.008+dist*.0011,lad.y*inf.y*e),1.); }`,
+    fragmentShader: `${COMUM} uniform float rio; varying vec3 v; varying float px; void main(){ float b=1.-v.y*v.y, pulso=pow(.5+.5*sin(v.x*2.6-t*1.5),3.);
+      float a=smoothstep(0.,.55,b)*rio*smoothstep(3.2,8.,dist)*mix(.72,1.,smoothstep(.04,.09,px));
+      vec3 c=mix(vec3(.015,.2,.62),vec3(.1,.55,1.),smoothstep(.3,1.,b))*(1.+.5*pulso); gl_FragColor=vec4(c*mix(.5,1.15,dia(v.z))*a,a); }`, premultipliedAlpha: true, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor }));
+  m.frustumCulled = false; m.renderOrder = 1; cena.add(m);
+}
+/* Luzes das cidades a noite, maiores onde mora mais gente */
+{
+  const c = D.cidades.filter(c => c.lon < O + LADO), g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.BufferAttribute(new Float32Array(c.flatMap(c => [X(c.lon), altKm(c.lon, c.lat) * ALT + .03, Z(c.lat)])), 3));
+  g.setAttribute("forca", new THREE.BufferAttribute(new Float32Array(c.map(c => Math.pow(Math.max(c.pop, 4000) / 1e6, .33))), 1));
+  const m = new THREE.Points(g, new THREE.ShaderMaterial({ uniforms: U, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    vertexShader: `${COMUM} attribute float forca; varying float v; void main(){ v=(1.-dia(position.x))*(1.-abre*.5); vec4 p=viewMatrix*vec4(position,1.); gl_Position=projectionMatrix*p; gl_PointSize=clamp(forca*620./-p.z,1.5,70.)*step(.01,v); }`,
+    fragmentShader: "varying float v; void main(){ float d=length(gl_PointCoord-.5)*2.; float a=(exp(-d*d*5.)*.55+exp(-d*d*50.)*1.6)*(1.-smoothstep(.8,1.,d))*v; gl_FragColor=vec4(vec3(1.,.66,.3)*a,a*.6); }" }));
+  m.frustumCulled = false; m.renderOrder = 2; cena.add(m);
+}
+/* Cidade escolhida: contorno do IBGE, relevo e satélite de perto, buscados na hora */
+const uCort = { ...U, anda: { value: 0 } };
+const cortina = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.ShaderMaterial({ uniforms: uCort, side: THREE.DoubleSide, transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending,
+  vertexShader: "varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*viewMatrix*vec4(position,1.); }",
+  fragmentShader: `uniform float anda,t; varying vec2 vUv; void main(){ if(vUv.x>anda) discard; float y=clamp(1.-vUv.y,0.,1.);
+    float ponta=anda<1.?smoothstep(.05,0.,anda-vUv.x):0.; float a=pow(y,2.2)*.55+smoothstep(.9,1.,y)*1.6+ponta; a*=.88+.12*sin(t*2.);
+    gl_FragColor=vec4(vec3(1.,.86,.62)*a,min(1.,a)); }` }));
+cortina.frustumCulled = false; cortina.visible = false; cortina.renderOrder = 4; cena.add(cortina);
+const malhas = new Map();
+function contorno(c) {
+  if (!malhas.has(c.uf)) { const p = pegar(`../dados/mapas/municipios-${c.uf}.json`); p.catch(() => malhas.delete(c.uf)); malhas.set(c.uf, p); }
+  return malhas.get(c.uf).then(m => { const g = m.features.find(f => +f.properties.id === c.id)?.geometry; if (!g) return []; return (g.type === "Polygon" ? [g.coordinates] : g.coordinates).map(p => p[0]); });
+}
+async function relevoPerto(oeste, sul, lado, N) {
+  const z = Math.max(5, Math.min(11, Math.round(9 - Math.log2(lado / 3)))), n = 2 ** z * 256, px = lon => (lon + 180) / 360 * n, py = lat => (1 - Math.asinh(Math.tan(lat * Math.PI / 180)) / Math.PI) / 2 * n;
+  const x0 = Math.floor(px(oeste) / 256), x1 = Math.floor((px(oeste + lado) + 1) / 256), y0 = Math.floor(py(sul + lado) / 256), y1 = Math.floor((py(sul) + 1) / 256), W = (x1 - x0 + 1) * 256, H = (y1 - y0 + 1) * 256, pecas = [];
+  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) pecas.push(figura(`https://s3.amazonaws.com/elevation-tiles-prod/terrarium/${z}/${x}/${y}.png`).then(i => [i, (x - x0) * 256, (y - y0) * 256]));
+  const prontas = await Promise.all(pecas), p = pontosDe(W, H, g => prontas.forEach(([i, x, y]) => g.drawImage(i, x, y))), f = new Float32Array(N * N);
+  const v = (x, y) => { const k = (Math.min(H - 1, Math.max(0, y)) * W + Math.min(W - 1, Math.max(0, x))) * 4; return Math.max(0, p[k] * 256 + p[k + 1] + p[k + 2] / 256 - 32768) / 1000; };
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+    const a = px(oeste + (i + .5) / N * lado) - .5 - x0 * 256, b = py(sul + (j + .5) / N * lado) - .5 - y0 * 256, x = Math.floor(a), y = Math.floor(b), fx = a - x, fy = b - y;
+    f[j * N + i] = (v(x, y) * (1 - fx) + v(x + 1, y) * fx) * (1 - fy) + (v(x, y + 1) * (1 - fx) + v(x + 1, y + 1) * fx) * fy;
+  }
+  return texAltura(f, N);
+}
+async function satelitePerto(oeste, sul, lado, tam) {
+  const z = Math.max(5, Math.min(12, Math.round(Math.log2(180 * tam / 256 / lado)))), p = 180 / 2 ** z, e = tam / lado, norte = sul + lado, c = document.createElement("canvas"), pedidos = []; c.width = c.height = tam; const g = c.getContext("2d"); let falhas = 0;
+  for (let l = Math.floor((90 - norte) / p); l <= Math.floor((90 - sul) / p); l++) for (let k = Math.floor((oeste + 180) / p); k <= Math.floor((oeste + lado + 180) / p); k++)
+    pedidos.push(figura(`https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless/default/WGS84/${z}/${l}/${k}.jpg`).then(i => { const x = Math.round((k * p - 180 - oeste) * e), y = Math.round((norte - 90 + l * p) * e), x2 = Math.round(((k + 1) * p - 180 - oeste) * e), y2 = Math.round((norte - 90 + (l + 1) * p) * e); g.drawImage(i, x, y, x2 - x, y2 - y); }, () => falhas++));
+  await Promise.all(pedidos); if (falhas > pedidos.length * .1) throw new Error("satélite incompleto");
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
+}
+let vez = 0, de2 = null;
+function erguer(aneisCid) {
+  const v = [], u = [], H = .1 * U.kc.value; let tot = 0, ac = 0;
+  const cota = (lon, lat) => { if (!de2) return altKm(lon, lat); const N = de2.t.N, i = lim(Math.floor((lon - de2.oeste) / de2.lado * N), 0, N - 1), j = lim(Math.floor((lat - de2.sul) / de2.lado * N), 0, N - 1); return de2.t.f[j * N + i]; };
+  const passo = (a, i) => Math.hypot(a[i][0] - a[i - 1][0], a[i][1] - a[i - 1][1]);
+  for (const a of aneisCid) for (let i = 1; i < a.length; i++) tot += passo(a, i);
+  for (const a of aneisCid) for (let i = 1; i < a.length; i++) {
+    const [p, q] = [a[i - 1], a[i]], s1 = ac / tot; ac += passo(a, i); const s2 = ac / tot, A = [X(p[0]), cota(...p) * ALT, Z(p[1])], B = [X(q[0]), cota(...q) * ALT, Z(q[1])], A2 = [A[0], A[1] + H, A[2]], B2 = [B[0], B[1] + H, B[2]];
+    v.push(...A, ...B, ...A2, ...A2, ...B, ...B2); u.push(s1, 0, s2, 0, s1, 1, s1, 1, s2, 0, s2, 1);
+  }
+  cortina.geometry.dispose(); cortina.geometry = new THREE.BufferGeometry().setAttribute("position", new THREE.BufferAttribute(new Float32Array(v), 3)).setAttribute("uv", new THREE.BufferAttribute(new Float32Array(u), 2));
+  cortina.visible = v.length > 0;
+}
+// Só chame com a câmera longe (abre = 0): o foco muda de lugar
+async function escolher(c) {
+  const eu = ++vez, an = await contorno(c).catch(() => []); if (eu !== vez) return false;
+  let x = c.lon, y = c.lat, ext = .5; const maior = an.slice().sort((a, b) => b.length - a.length)[0];
+  if (maior) { const xs = maior.map(p => p[0]), ys = maior.map(p => p[1]), [a, b, d, e] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)]; x = (a + b) / 2; y = (d + e) / 2; ext = Math.max(b - a, e - d); }
+  cid = c; const kc = U.kc.value = lim(ext / .85, .3, 9); foco.set(X(x), 0, Z(y)); U.tem2.value = 0; de2 = null; uCort.anda.value = 0;
+  lembrar("raiox3d_cidade", c.id); fios.refazer(); erguer(an);
+  const lado = Math.min(30, Math.max(1.2, 3.8 * kc)), oeste = x - lado / 2, sul = y - lado / 2, tam = LEVE ? 1024 : 2048;
+  Promise.all([relevoPerto(oeste, sul, lado, LEVE ? 384 : 512), satelitePerto(oeste, sul, lado, tam)]).then(([a, f]) => {
+    if (eu !== vez) { a.dispose(); f.dispose(); return; }
+    for (const [k, t] of [["alt2", a], ["foto2", f]]) { if (U[k].value !== vazia) U[k].value.dispose(); U[k].value = t; }
+    U.perto.value.set((oeste - O) / LADO, (sul - S) / LADO, lado / LADO); de2 = { t: a, oeste, sul, lado }; U.tem2.value = .001; erguer(an);
+  }).catch(() => {});                                   // sem a imagem de perto, a do Brasil inteiro continua valendo
+  return true;
+}
+
+/* ---------- Nuvens com volume ---------- */
+const uN = { ...U, inv: { value: new THREE.Matrix4() }, antes: { value: new THREE.Matrix4() }, olho: { value: new THREE.Vector3() }, hist: { value: null }, mistura: { value: 1 }, q: { value: 0 } };
+const mNuvem = new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: uN, vertexShader: VT, fragmentShader: `${COMUM}
+  varying vec2 vUv; uniform mat4 inv,antes; uniform vec3 olho; uniform sampler2D hist; uniform float mistura,q;
+  float hg(float c,float g){ return (1.-g*g)/pow(1.+g*g-2.*g*c,1.5)*.0796; }
+  vec2 andar(vec3 o,vec3 d,float a,float b){ vec3 i=1./d, m=(vec3(-20.5,a,-20.5)-o)*i, n=(vec3(20.5,b,20.5)-o)*i, e=min(m,n), f=max(m,n); return vec2(max(max(e.x,e.y),max(e.z,0.)),min(f.x,min(f.y,f.z))); }
+  void nuvens(vec3 d,float j,inout vec4 r){
+    vec2 b=andar(olho,d,Y0,Y1); if(b.y<=b.x) return;
+    float esc=(Y1-Y0)/1.9, passo=max(.04*esc,(b.y-b.x)/${LEVE ? 38 : 60}.), s=b.x+passo*j, c=dot(d,sol), fase=mix(hg(c,.55),hg(c,-.2),.45)*4.2+.35;
+    for(int i=0;i<${LEVE ? 46 : 72}&&s<b.y&&r.a<.985;i++){
+      vec3 p=olho+d*s; float k=densidade(p,true);
+      if(k>.004){
+        float tau=0., l=.05*esc; for(int m=0;m<3;m++){ tau+=densidade(p+sol*l,false)*l*1.25; l*=2.3; }
+        float h=(p.y-Y0)/(Y1-Y0), chuva=texture(ceuA,emUv(p.xz)).a;
+        float luz=max(exp(-tau*14./esc),.42*exp(-tau*2.4/esc))*mix(1.,1.-exp(-k*9.),.45);
+        vec3 amb=mix(vec3(.12,.16,.23),vec3(.32,.41,.54),smoothstep(0.,.8,h))*(1.-.5*chuva); float dd=dia(p.x); amb*=mix(vec3(.17,.2,.3),vec3(1.),dd);
+        vec3 cor=(corSol(dd)*2.05*dd+vec3(.26,.36,.62)*.5*(1.-dd))*luz*fase+amb;
+        vec3 v=p-raio.xyz; cor+=vec3(.65,.75,1.)*raio.w*exp(-dot(v,v)*1.1)*6.;
+        float a=1.-exp(-k*passo*24./esc); r.rgb+=(1.-r.a)*a*cor; r.a+=(1.-r.a)*a;
+        s+=passo;
+      } else s+=passo*(textureLod(halo,emUv(p.xz),0.).r<.04?3.:1.3);
+    }
+  }
+  void baixo(vec3 d,float j,inout vec4 r){
+    vec2 b=andar(olho,d,0.,Y0+.15*(1.-abre)); if(b.y<=b.x) return; float passo=min((b.y-b.x)/12.,.4);
+    for(int i=0;i<12;i++){
+      vec3 p=olho+d*(b.x+(float(i)+j)*passo); vec2 uv=emUv(p.xz); if(uv.x<0.||uv.y<0.||uv.x>1.||uv.y>1.) continue;
+      float solo=altura(uv)*ALT; if(p.y<solo) break; if(texture(halo,uv).r<.25) continue;
+      vec4 c=texture(ceuB,uv); float livre=1.-abre*.8;
+      float n=texture(ruido,vec3(p.x*.55+p.y*.1,p.y*.1+t*.35,p.z*.55)).r;
+      float a=smoothstep(.2,.8,c.g)*smoothstep(.3,.8,n)*livre*nuvem*1.1;
+      a=1.-exp(-a*passo); r.rgb+=(1.-r.a)*a*vec3(.38,.47,.58)*mix(.3,1.,dia(p.x)); r.a+=(1.-r.a)*a;
+      vec2 vq=p.xz-dirV*t*.22; float f=texture(ruido,vec3(vq.x*.2,p.y*.4-t*.03,vq.y*.2)).r;
+      float g=c.r*calor*smoothstep(.42,.66,f)*(1.-smoothstep(.0,.62,p.y-solo))*(1.-abre*.9);
+      r.rgb+=(1.-r.a)*vec3(1.,.3,.06)*g*passo*1.5;
+    }
+  }
+  void main(){
+    vec4 w=inv*vec4(vUv*2.-1.,1.,1.); vec3 d=normalize(w.xyz/w.w-olho);
+    float j=fract(52.9829189*fract(dot(gl_FragCoord.xy+5.588238*q,vec2(.06711056,.00583715))));
+    vec4 r=vec4(0.);
+    if(olho.y<Y0){ baixo(d,j,r); nuvens(d,j,r); } else { nuvens(d,j,r); baixo(d,j,r); }
+    float plano=abs(d.y)>.01?(mix(1.35,(Y0+Y1)*.5,abre)-olho.y)/d.y:20.; if(plano<0.||plano>400.) plano=30.;
+    vec4 c=antes*vec4(olho+d*plano,1.); vec2 u=c.xy/c.w*.5+.5;
+    float k=(u.x<0.||u.y<0.||u.x>1.||u.y>1.||c.w<0.)?1.:mistura;
+    vec4 velho=texture(hist,u);
+    gl_FragColor=mix(velho,r,k); }` });
+
+/* Sombra das nuvens no chao: 512 x 512, refeita um quadro sim, um nao */
+const rtSombra = new THREE.WebGLRenderTarget(LEVE ? 256 : 384, LEVE ? 256 : 384, { type: THREE.HalfFloatType, depthBuffer: false });
+const mSombra = new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: U, vertexShader: VT, fragmentShader: `${COMUM} varying vec2 vUv;
+  void main(){ vec3 p=vec3((vUv.x-.5)*LADO,.12,(.5-vUv.y)*LADO); float s=0.; if(textureLod(halo,vUv,0.).r>.03) for(int i=0;i<7;i++){ float y=Y0+(Y1-Y0)*(.04+float(i)*.105); s+=densidade(p+sol*((y-p.y)/sol.y),false)*.75; } gl_FragColor=vec4(s); }` });
+
+/* ---------- Junta tudo ---------- */
+const uF = { tCena: { value: null }, tNuv: { value: null }, asp: { value: 1 }, px: { value: new THREE.Vector2() } };
+const mFinal = new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: uF, vertexShader: VT, fragmentShader: `
+  varying vec2 vUv; uniform sampler2D tCena,tNuv; uniform float asp; uniform vec2 px;
+  float h(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
+  vec3 aces(vec3 x){ return clamp(x*(2.51*x+.03)/(x*(2.43*x+.59)+.14),0.,1.); }
+  void main(){
+    vec2 c=(vUv-.5)*vec2(asp,1.);
+    vec3 f=mix(vec3(.012,.030,.046),vec3(.0015,.004,.008),smoothstep(0.,.95,length(c-vec2(0.,-.05))));
+    vec2 g=gl_FragCoord.xy/3.; float e=h(floor(g)); f+=step(.9988,e)*smoothstep(.5,.0,length(fract(g)-.5))*vec3(.35,.42,.5)*h(floor(g)+7.);
+    vec4 s=texture(tCena,vUv); vec3 cor=f*(1.-min(s.a,1.))+s.rgb;
+    vec4 n=(texture(tNuv,vUv+px*vec2(.5,.5))+texture(tNuv,vUv+px*vec2(-.5,.5))+texture(tNuv,vUv+px*vec2(.5,-.5))+texture(tNuv,vUv-px*vec2(.5,.5)))*.25;
+    cor=cor*(1.-n.a)+n.rgb;
+    cor=aces(cor*.86); cor=mix(cor*12.92,1.055*pow(max(cor,vec3(1e-5)),vec3(1./2.4))-.055,step(.0031308,cor));
+    gl_FragColor=vec4(cor+(h(gl_FragCoord.xy)-.5)/255.,1.); }` });
+let rtCena, rtA, rtB, larg, alt, corte = true, fina = LEVE ? .34 : .42;
+function tamanho() {
+  larg = innerWidth; alt = innerHeight; const pr = Math.min(devicePixelRatio, LEVE ? 1.35 : 1.5), w = Math.max(2, Math.round(larg * pr)), h = Math.max(2, Math.round(alt * pr));
+  renderer.setPixelRatio(pr); renderer.setSize(larg, alt, false); camera.aspect = larg / alt;
+  [rtCena, rtA, rtB].forEach(r => r?.dispose());
+  const o = { type: THREE.HalfFloatType, depthBuffer: false }, a = Math.round(w * fina), b = Math.round(h * fina);
+  rtCena = new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, samples: LEVE ? 2 : 4 }); rtA = new THREE.WebGLRenderTarget(a, b, o); rtB = new THREE.WebGLRenderTarget(a, b, o);
+  uF.asp.value = larg / alt; uF.px.value.set(1 / a, 1 / b); corte = true;
+}
+addEventListener("resize", tamanho); tamanho();
+
+/* ---------- Câmera e voo ---------- */
+const estreito = () => larg < 760;
+const visaoBrasil = () => ({ x: .3, y: 0, z: estreito() ? 3 : 2.3, dist: estreito() ? 147 : 66, az: .16, pol: .66, lado: 0 });
+const chaoFoco = () => altKm(foco.x + CX, CY - foco.z) * ALT;
+const visaoCidade = () => ({ x: foco.x, y: chaoFoco() + .01, z: foco.z, dist: (estreito() ? 4.5 : 2.85) * U.kc.value, az: -.38, pol: .86, lado: 1 });
+const vis = visaoBrasil(); let voo = null, perto = false, lado = 0;
+const ctl = new OrbitControls(camera, renderer.domElement);
+Object.assign(ctl, { enableDamping: true, dampingFactor: .06, minDistance: .4, maxDistance: 160, minPolarAngle: .05, maxPolarAngle: 1.32, enablePan: false, zoomToCursor: true, rotateSpeed: .55 });
+function aplicar(v) {
+  ctl.target.set(v.x, v.y, v.z);
+  camera.position.set(v.x + v.dist * Math.sin(v.pol) * Math.sin(v.az), v.y + v.dist * Math.cos(v.pol), v.z + v.dist * Math.sin(v.pol) * Math.cos(v.az));
+  camera.lookAt(ctl.target); lado = v.lado;
+}
+function atual() {
+  const d = camera.position.clone().sub(ctl.target), r = d.length();
+  return { x: ctl.target.x, y: ctl.target.y, z: ctl.target.z, dist: r, az: Math.atan2(d.x, d.z), pol: Math.acos(d.y / r), lado };
+}
+// O voo e o pedido principal da previa, entao comeca ligado mesmo com as animacoes do Windows desligadas; o botao desliga.
+let calma = false;
+const io = x => x < .5 ? 8 * x ** 4 : 1 - (-2 * x + 2) ** 4 / 2, sai = x => 1 - (1 - x) ** 3;
+const rotulo = () => { $("ir").textContent = perto ? "Voltar ao Brasil" : "Voar até " + cid.nome; $("pinoNome").textContent = cid.nome; };
+function voar(ida, para, dur, fim) {
+  perto = ida; ctl.enabled = false; $("cartao").classList.remove("on"); rotulo();
+  voo = { de: atual(), para: para || (ida ? visaoCidade() : visaoBrasil()), s: 0, dur: calma ? .01 : dur || (ida ? 7.5 : 5), ida, a0: U.abre.value, fim };
+}
+let indo = false;
+async function irPara(c) {
+  if (!noQuadro(c)) { location.href = "../index.html#m=" + c.id; return; }        // ilhas fora do quadro: usa o mapa comum
+  if (indo) return; indo = true; $("ir").textContent = "Abrindo " + c.nome + "…"; $("barra").classList.remove("aberta");
+  const malha = contorno(c).catch(() => []); buscarClima(c).catch(() => {});
+  if (U.abre.value > .01) await new Promise(ok => { const a = atual(), x = X(c.lon), z = Z(c.lat); voar(false, { x: (a.x + x) / 2, y: 0, z: (a.z + z) / 2, dist: lim(Math.hypot(a.x - x, a.z - z) * 1.6, 9 * Math.max(1, U.kc.value), 50), az: .1, pol: .6, lado: 0 }, 2.6, ok); });
+  await malha; const ok = c === cid && cortina.visible || await escolher(c); indo = false; if (!ok) return rotulo();
+  history.replaceState(null, "", "#m=" + c.id); mostrarCartao(c); voar(true);
+}
+function andarVoo(dt) {
+  voo.s = Math.min(1, voo.s + dt / voo.dur); const { de, para, s, ida } = voo, e = io(s), m = (a, b, k) => a + (b - a) * k;
+  const mira = ida ? sai(Math.min(1, s / .62)) : io(s);
+  const giro = Math.sin(e * Math.PI) * (ida ? .55 : -.25);
+  aplicar({ x: m(de.x, para.x, mira), y: m(de.y, para.y, mira), z: m(de.z, para.z, mira), dist: Math.exp(m(Math.log(de.dist), Math.log(para.dist), e)),
+    az: m(de.az, para.az, e) + giro, pol: m(de.pol, para.pol, ida ? Math.pow(e, 1.6) : e), lado: m(de.lado, para.lado, e) });
+  U.abre.value = ida ? Math.max(voo.a0, suave(.5, .95, s)) : voo.a0 * (1 - suave(.05, .5, s));
+  if (ida && s > .9) { $("cartao").classList.add("on"); if (estreito()) $("legenda").open = false; }
+  if (s >= 1) { const f = voo.fim; voo = null; ctl.enabled = true; ctl.update(); f?.(); }
+}
+aplicar(vis);
+
+/* ---------- Raios onde a previsão indica trovoada ---------- */
+const porQuadro = CEUS.map(q => q.weather_code.map((c, k) => c >= 95 && haloEm((k % NC + .5) * LADO / NC - MEIO, MEIO - (Math.floor(k / NC) + .5) * LADO / NC) > 130 ? k : -1).filter(k => k >= 0));
+let proxRaio = 1, forca = 0, hora = 15, horaAlvo = 15, tocando = false;
+function raios(dt) {
+  const trovoadas = porQuadro[quadroPerto(hora)]; forca *= Math.exp(-dt * 9); proxRaio -= dt;
+  if (proxRaio < 0 && trovoadas.length && !calma) {
+    const k = trovoadas[Math.floor(Math.random() * trovoadas.length)], p = LADO / NC;
+    U.raio.value.set((k % NC + Math.random()) * p - MEIO, 1.35, MEIO - (Math.floor(k / NC) + Math.random()) * p, 0); forca = 1; proxRaio = .5 + Math.random() * 2.2;
+  }
+  U.raio.value.w = forca * (.65 + .35 * Math.random()) * U.nuvem.value;
+}
+
+/* ---------- Tela ---------- */
+const alvo = { nuvem: 1, calor: 1, rio: 1, nome: 1 };
+U.nome = { value: 1 };
+for (const [b, k] of [["bNuvem", "nuvem"], ["bCalor", "calor"], ["bRio", "rio"], ["bNome", "nome"]]) $(b).onclick = e => { alvo[k] = 1 - alvo[k]; e.currentTarget.setAttribute("aria-pressed", !!alvo[k]); };
+$("bMov").onclick = e => { calma = !calma; e.currentTarget.setAttribute("aria-pressed", !calma); };
+$("ir").onclick = () => perto ? voar(false) : irPara(cid); $("pino").onclick = () => irPara(cid);
+$("bMais").onclick = () => $("bMais").setAttribute("aria-expanded", $("barra").classList.toggle("aberta"));
+const agora = new Date(Date.now() - 3 * 36e5).toISOString(), deHoje = agora.slice(0, 10) === D.quando;       // relógio de Brasília
+if (deHoje) { hora = horaAlvo = Math.round((+agora.slice(11, 13) + agora.slice(14, 16) / 60) * 4) / 4; $("hora").value = hora; }
+let clima = null;
+const esc = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const [, mm, dd] = D.quando.split("-"), n1 = x => x.toLocaleString("pt-BR", { maximumFractionDigits: 1 }), n0 = x => Math.round(x).toLocaleString("pt-BR");
+const ICONE = { toca: "M7 4l13 8-13 8z", para: "M6 4h4v16H6zM14 4h4v16h-4z" };
+function tocar(v) { tocando = v; if (v && horaAlvo >= 24) horaAlvo = hora = 0; $("icone").setAttribute("d", v ? ICONE.para : ICONE.toca); $("toca").setAttribute("aria-label", v ? "Parar" : "Passar as horas"); }
+$("toca").onclick = () => tocar(!tocando);
+$("hora").oninput = e => { tocar(false); horaAlvo = +e.target.value; };
+let horaEscrita = "";
+function escreverHora() {
+  const q = Math.round(hora * 4) / 4, h = Math.floor(q), m = (q - h) * 60, txt = h === 24 ? "à meia-noite" : `às ${h}h${m ? String(m).padStart(2, "0") : ""}`;
+  if (txt === horaEscrita) return; horaEscrita = txt;
+  $("quando").textContent = `Previsão para ${dd}/${mm}, ${txt}${deHoje ? "" : " (a de hoje ainda não chegou)"}`; $("hora").setAttribute("aria-valuetext", txt);
+  if (!clima || !$("cT")) return; const a = clima.horas, i = Math.min(23, h), f = q - i, tv = k => a[i][k] + (a[i + 1][k] - a[i][k]) * f, c = a[Math.round(q)][2];
+  $("cT").textContent = n0(tv(0)) + "°"; $("cC").innerHTML = `${c >= 95 ? "trovoada" : c >= 80 ? "pancadas de chuva" : c >= 61 ? "chuva" : c >= 51 ? "garoa" : c >= 45 ? "neblina" : c === 3 ? "nublado" : c === 2 ? "parcialmente nublado" : "céu aberto"}<br>sensação de ${n0(tv(1))}°`;
+  $("cH").textContent = txt;
+}
+const MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"], climas = new Map();
+const amanha = new Date(Date.parse(D.quando) + 864e5).toISOString().slice(0, 10);
+function buscarClima(c) {
+  if (!climas.has(c.id)) {
+    const p = pegar(`https://api.open-meteo.com/v1/forecast?latitude=${c.lat}&longitude=${c.lon}&timezone=America%2FSao_Paulo&start_date=${D.quando}&end_date=${amanha}&hourly=temperature_2m,apparent_temperature,weather_code,relative_humidity_2m&daily=temperature_2m_max,precipitation_sum,wind_speed_10m_max`)
+      .then(d => ({ max: d.daily.temperature_2m_max[0], chuva: d.daily.precipitation_sum[0], vento: d.daily.wind_speed_10m_max[0], umidade: Math.min(...d.hourly.relative_humidity_2m.slice(0, 24)), horas: Array.from({ length: 25 }, (_, i) => [d.hourly.temperature_2m[i], d.hourly.apparent_temperature[i], d.hourly.weather_code[i]]) }));
+    p.catch(() => climas.delete(c.id)); climas.set(c.id, p);
+  }
+  return climas.get(c.id);
+}
+// Normal: média das máximas de cada mês, 1991 a 2020. Fica guardada no aparelho para não pedir de novo.
+async function normais(c) {
+  const chave = "raiox3d_normal_" + c.id; try { const g = JSON.parse(lembrar(chave)); if (g?.length === 12) return g; } catch {}
+  const d = (await pegar(`https://archive-api.open-meteo.com/v1/archive?latitude=${c.lat}&longitude=${c.lon}&timezone=America%2FSao_Paulo&start_date=1991-01-01&end_date=2020-12-31&daily=temperature_2m_max`)).daily;
+  const s = Array(12).fill(0), n = Array(12).fill(0); d.time.forEach((t, i) => { const v = d.temperature_2m_max[i], m = t.slice(5, 7) - 1; if (v != null) { s[m] += v; n[m]++; } });
+  if (n.some(x => !x)) throw new Error("normal incompleta"); const r = s.map((x, i) => +(x / n[i]).toFixed(1)); lembrar(chave, JSON.stringify(r)); return r;
+}
+let avisosInmet;
+const avisosDe = async c => ((await (avisosInmet ??= pegar("../dados/avisos.json").catch(() => null)))?.avisos || []).filter(a => a.geocodes.map(Number).includes(c.id) && a.inicio.slice(0, 10) <= D.quando && a.fim.slice(0, 10) >= D.quando)
+  .sort((a, b) => b.nivel - a.nivel).filter((a, i, l) => l.findIndex(x => x.evento === a.evento) === i);
+async function mostrarCartao(c) {
+  const ct = $("cartao"), titulo = `<h2>${esc(c.nome)}, ${c.uf}</h2>`, meu = () => c === cid; clima = null; ct.classList.remove("cheio"); ct.innerHTML = titulo + "<p>Buscando a previsão…</p>";
+  let i, av; try { [i, av] = await Promise.all([buscarClima(c), avisosDe(c)]); } catch {
+    if (!meu()) return; ct.innerHTML = titulo + "<p>A previsão desta cidade não respondeu agora.</p>"; const b = document.createElement("button"); b.className = "samu"; b.style.cssText = "border:0;background:#eef4f8;color:#0b1a25;width:100%"; b.textContent = "Tentar de novo"; b.onclick = () => mostrarCartao(c); ct.append(b); return; }
+  if (!meu()) return;
+  const mes = MESES[mm - 1], pintar = normal => {
+    const dif = normal == null ? 0 : i.max - normal, avCalor = av.some(a => /calor/i.test(a.evento)), temporal = av.find(a => a.nivel >= 2 && /tempest|chuva|vendaval|granizo|inunda|desliza/i.test(a.evento));
+    const g = Math.round(Math.abs(dif)), graus = `${g} ${g === 1 ? "grau" : "graus"}`, calor = avCalor || dif >= 3 && i.max >= 32, nome = esc(c.nome);
+    const frase = normal == null ? (normal === undefined ? "comparando com o normal, um momento" : `Hoje chega a ${n0(i.max)} graus`) : dif >= 1.5 ? `${nome} está ${graus} acima do normal` : dif <= -1.5 ? `${nome} está ${graus} abaixo do normal` : `${nome} está dentro do normal`;
+    const chuva = i.chuva >= 1 ? `Chuva prevista: ${n1(i.chuva)} mm no dia.` : "Sem chuva importante hoje.", cheio = ct.classList.contains("cheio");
+    const dicas = [...av.map(a => `Aviso do INMET: <b>${esc(a.evento)}</b>, ${esc(a.severidade.toLowerCase())}.`),
+      ...(temporal ? ["Tire da tomada o que puder e não fique debaixo de árvore.", "Não atravesse rua ou estrada alagada."] : []),
+      ...(calor ? ["Beba água mesmo sem sede.", "Evite o sol das 10h às 16h.", "Olho em criança, idoso e animal."] : i.umidade < 30 ? ["Ar muito seco: beba água e não faça queimada."] : []), chuva,
+      ...(calor || temporal ? [] : [`Menor umidade do ar: ${n0(i.umidade)}%.`, `Vento de até ${n0(i.vento)} km/h.`])];
+    ct.innerHTML = `${titulo}<button id="cMais" aria-expanded="${cheio}">${cheio ? "Ver menos" : "Ver mais"}</button><div class="agora"><b id="cT"></b><span id="cC"></span></div>
+      <div class="recado ${calor || temporal ? "" : "bom"}"><strong>${temporal ? `Cuidado: aviso de ${esc(temporal.evento.toLowerCase())}` : (calor ? "Cuidado: " : "") + (normal === undefined && calor ? "muito calor hoje" : normal === undefined ? "Buscando o normal do mês" : frase)}.</strong><p>${temporal && normal != null ? frase + ". " : ""}Hoje chega a ${n0(i.max)} °C.${normal == null ? "" : ` O normal de ${mes} é ${n0(normal)} °C.`}</p></div>
+      <ul class="dicas">${dicas.map(d => `<li>${d}</li>`).join("")}</ul>
+      ${temporal ? `<a class="samu" href="tel:199">Risco em casa ou na rua? Ligue 199 (Defesa Civil)</a>` : calor ? `<a class="samu" href="tel:192">Tontura ou desmaio? Ligue 192 (SAMU)</a>` : ""}
+      <a class="detalhes" href="../index.html#m=${c.id}">Ver 16 dias, plantio e histórico</a>
+      <small>Temperatura prevista <span id="cH"></span>, horário de Brasília (Open-Meteo).${normal == null ? "" : ` Normal: média das máximas de ${mes}, de 1991 a 2020 (ERA5).`}</small>`;
+    $("cMais").onclick = e => { const v = ct.classList.toggle("cheio"); e.currentTarget.textContent = v ? "Ver menos" : "Ver mais"; e.currentTarget.setAttribute("aria-expanded", v); };
+    clima = i; horaEscrita = ""; escreverHora();
+  };
+  pintar(undefined); normais(c).catch(() => null).then(n => { if (meu()) pintar(n ? n[mm - 1] : null); });
+}
+/* Busca por nome, sem ligar para acento */
+{
+  const limpo = t => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/['’-]/g, " "), indice = cidades.map(c => [limpo(c.nome), c]), cx = $("busca"), ul = $("achados"); let achados = [], sel = 0;
+  const fechar = () => { ul.hidden = true; cx.setAttribute("aria-expanded", "false"); cx.removeAttribute("aria-activedescendant"); };
+  const marcar = () => { [...ul.children].forEach((l, i) => { l.setAttribute("aria-selected", i === sel); if (i === sel) l.scrollIntoView({ block: "nearest" }); }); if (achados.length) cx.setAttribute("aria-activedescendant", "a" + sel); };
+  const abrir = c => { cx.value = ""; fechar(); cx.blur(); irPara(c); };
+  cx.oninput = () => {
+    const q = limpo(cx.value.trim()); if (!q) return fechar(); $("legenda").open = false;
+    const nota = n => n === q ? 0 : n.startsWith(q) ? 1 : n.includes(" " + q) ? 2 : n.includes(q) ? 3 : 9;
+    achados = indice.map(([n, c]) => [nota(n), c]).filter(x => x[0] < 9).sort((a, b) => a[0] - b[0] || b[1].pop - a[1].pop).slice(0, 8).map(x => x[1]); sel = 0;
+    ul.innerHTML = achados.length ? achados.map((c, i) => `<li role="option" id="a${i}">${esc(c.nome)} <small>${c.uf}</small></li>`).join("") : "<li>Nenhuma cidade com esse nome</li>";
+    [...ul.children].forEach((l, i) => { if (achados[i]) { l.onpointerdown = e => e.preventDefault(); l.onclick = () => abrir(achados[i]); } }); ul.hidden = false; cx.setAttribute("aria-expanded", "true"); marcar();
+  };
+  cx.onkeydown = e => { if (e.key === "Escape") return fechar(); if (ul.hidden || !achados.length) return; if (e.key === "ArrowDown") sel = (sel + 1) % achados.length; else if (e.key === "ArrowUp") sel = (sel + achados.length - 1) % achados.length; else if (e.key === "Enter") return abrir(achados[sel]); else return; e.preventDefault(); marcar(); };
+  cx.onblur = () => setTimeout(fechar, 150);
+  // a posição não sai do aparelho: só serve para achar a cidade mais próxima
+  $("aqui").onclick = () => { cx.placeholder = "Procurando você…"; navigator.geolocation?.getCurrentPosition(p => { cx.placeholder = "Buscar cidade"; const { latitude: a, longitude: o } = p.coords; irPara(cidades.reduce((m, c) => Math.hypot(c.lat - a, c.lon - o) < Math.hypot(m.lat - a, m.lon - o) ? c : m)); }, () => cx.placeholder = "Sem localização: digite a cidade", { timeout: 9000, maximumAge: 6e5 }); };
+}
+escreverHora();
+/* ---------- Nomes que surgem conforme a camera chega ---------- */
+const NOME_UF = { AC: "Acre", AL: "Alagoas", AP: "Amapá", AM: "Amazonas", BA: "Bahia", CE: "Ceará", DF: "Distrito Federal", ES: "Espírito Santo", GO: "Goiás", MA: "Maranhão", MT: "Mato Grosso", MS: "Mato Grosso do Sul", MG: "Minas Gerais", PA: "Pará", PB: "Paraíba", PR: "Paraná", PE: "Pernambuco", PI: "Piauí", RJ: "Rio de Janeiro", RN: "Rio Grande do Norte", RS: "Rio Grande do Sul", RO: "Rondônia", RR: "Roraima", SC: "Santa Catarina", SP: "São Paulo", SE: "Sergipe", TO: "Tocantins" };
+const nomes = [...nomesRio];
+for (const e of D.estados) {
+  const a = (e.g.type === "Polygon" ? [e.g.coordinates[0]] : e.g.coordinates.map(p => p[0])).map(r => { let s = 0, x = 0, y = 0; for (let i = 1; i < r.length; i++) { const c = r[i - 1][0] * r[i][1] - r[i][0] * r[i - 1][1]; s += c; x += (r[i - 1][0] + r[i][0]) * c; y += (r[i - 1][1] + r[i][1]) * c; } return { s: Math.abs(s / 2), lon: x / (3 * s), lat: y / (3 * s) }; }).sort((p, q) => q.s - p.s)[0];
+  const p = { x: X(a.lon), y: altKm(a.lon, a.lat) * ALT + .05, z: Z(a.lat), tipo: "uf" };
+  nomes.push({ ...p, uf: 1, txt: e.uf, desde: 44, ate: 999, prio: 900 + a.s }, { uf: 1, ...p, txt: NOME_UF[e.uf].toUpperCase(), desde: 9, ate: 44, prio: 900 + a.s });
+}
+for (const c of D.cidades) {
+  if (!noQuadro(c)) continue;
+  const ate = c.cap ? 36 : c.pop > 1e6 ? 32 : c.pop > 4e5 ? 21 : c.pop > 1.5e5 ? 13 : c.pop > 6e4 ? 8 : 4.6;
+  nomes.push({ txt: c.nome, x: X(c.lon), y: altKm(c.lon, c.lat) * ALT + .02, z: Z(c.lat), tipo: "cidade", c, desde: 0, ate, prio: 500 + (c.cap ? 380 : 0) + Math.pow(c.pop / 1e4, .8) });
+}
+nomes.sort((a, b) => b.prio - a.prio).forEach(n => n.a = 0);
+const TELA = [".topo", ".linha", "#legenda[open] .miolo", ".barra", ".tempo", ".fontes", "#cartao"];
+const cn = $("nomes"), gn = cn.getContext("2d"), FONTE = { uf: "650 12px Inter,'Segoe UI',sans-serif", cidade: "600 13px Inter,'Segoe UI',sans-serif", rio: "italic 500 12.5px Inter,'Segoe UI',sans-serif" }, COR = { uf: "rgba(255,255,255,.86)", cidade: "#fff", rio: "#a9dcff" };
+let tocaveis = [];
+function escreverNomes(dt) {
+  tocaveis = [];
+  const pr = Math.min(devicePixelRatio, 2), w = Math.round(larg * pr), h = Math.round(alt * pr);
+  if (cn.width !== w || cn.height !== h) { cn.width = w; cn.height = h; }
+  gn.setTransform(pr, 0, 0, pr, 0, 0); gn.clearRect(0, 0, larg, alt); gn.textBaseline = "middle"; gn.lineJoin = "round";
+  const caixas = [], pi = $("pino").getBoundingClientRect(), abre = U.abre.value, forca = U.nome.value; if (forca < .01) return;
+  if (abre < .3) caixas.push([pi.left - 4, pi.top - 4, pi.right + 4, pi.bottom + 4]);
+  for (const q of TELA) { const e = document.querySelector(q); const b = e?.getBoundingClientRect(); if (b?.width && (e.id !== "cartao" || e.classList.contains("on"))) caixas.push([b.left - 6, b.top - 4, b.right + 6, b.bottom + 4]); }
+  const cam = camera.position, escala = estreito() ? .46 : 1;
+  const meuNome = nomes.find(n => n.c === cid); let meuFeito = false;
+  for (const n of [meuNome, ...nomes]) {
+    const eu = n === meuNome; if (eu && meuFeito) continue; meuFeito ||= eu;
+    if (n.ate <= 8 && !eu && (Math.abs(n.x - cam.x) > 9 || Math.abs(n.z - cam.z) > 9)) { n.a = 0; continue; }
+    v3.set(n.x, n.y, n.z); const d = v3.distanceTo(cam) * escala; v3.project(camera);
+    const x = (v3.x * .5 + .5) * larg, y = (.5 - v3.y * .5) * alt; let ve = v3.z < 1 && x > 4 && x < larg - 4 && y > 4 && y < alt - 4 && (eu ? abre > .8 : d >= n.desde && d < n.ate);
+    if (ve || n.a > .01) {
+      gn.font = FONTE[n.tipo]; n.l ??= gn.measureText(n.txt).width; const c = n.tipo === "cidade", x0 = c ? x + 7 : x - n.l / 2, r = [x0 - (c ? 12 : 4), y - 9, x0 + n.l + 4, y + 9];
+      if (ve && caixas.some(q => r[0] < q[2] && r[2] > q[0] && r[1] < q[3] && r[3] > q[1])) ve = false;
+      if (ve) { caixas.push(r); if (n.c || n.uf) tocaveis.push([r, n]); }
+      n.a += ((ve ? 1 : 0) - n.a) * Math.min(1, dt * (ve ? 5 : 9)); if (n.a < .02) continue;
+      gn.globalAlpha = n.a * forca; gn.strokeStyle = "rgba(4,12,20,.78)"; gn.lineWidth = 3.4; gn.strokeText(n.txt, x0, y); gn.fillStyle = COR[n.tipo]; gn.fillText(n.txt, x0, y);
+      if (c) { gn.beginPath(); gn.arc(x, y, 2.8, 0, 7); gn.stroke(); gn.fill(); }
+    } else n.a = 0;
+  }
+  gn.globalAlpha = 1;
+}
+const naMira = (x, y) => tocaveis.find(([r]) => x > r[0] - 5 && x < r[2] + 5 && y > r[1] - 7 && y < r[3] + 7)?.[1];
+{
+  const tela = renderer.domElement; let p0 = null;
+  tela.addEventListener("pointerdown", e => p0 = e.isPrimary ? [e.clientX, e.clientY, performance.now()] : null);
+  tela.addEventListener("pointermove", e => { if (e.pointerType === "mouse" && !e.buttons) tela.style.cursor = naMira(e.clientX, e.clientY) ? "pointer" : ""; });
+  tela.addEventListener("pointerup", e => {
+    if (!p0 || voo || Math.hypot(e.clientX - p0[0], e.clientY - p0[1]) > 8 || performance.now() - p0[2] > 500) return; const n = naMira(e.clientX, e.clientY); if (!n) return;
+    if (n.c) irPara(n.c); else if (!perto) voar(false, { x: n.x, y: 0, z: n.z, dist: estreito() ? 24 : 15, az: .1, pol: .72, lado: 0 }, 2.6);
+  });
+}
+const v3 = new THREE.Vector3();
+function pino() {
+  v3.set(foco.x, chaoFoco() + .05, foco.z).project(camera); const o = 1 - suave(0, .3, U.abre.value);
+  $("pino").style.cssText = `transform:translate(${(v3.x * .5 + .5) * larg}px,${(.5 - v3.y * .5) * alt}px) translate(-50%,-100%);opacity:${o};pointer-events:${o > .5 ? "auto" : "none"}`;
+}
+
+let quadro = 0, tempo = 0;
+const VP = new THREE.Matrix4();
+function desenhar(dt) {
+  if (!calma) tempo += dt; U.t.value = tempo; quadro++;
+  if (voo) andarVoo(dt); else { if (!calma && !perto && !ctl.mexendo) { const a = atual(); a.az += Math.cos(tempo * .12) * .0004 * dt * 60; aplicar(a); } ctl.update(); }
+  for (const k in alvo) U[k].value += (alvo[k] - U[k].value) * Math.min(1, dt * 4);
+  if (tocando) { horaAlvo = Math.min(24, horaAlvo + dt * 1.15); $("hora").value = horaAlvo; if (horaAlvo >= 24) tocar(false); }
+  hora += (horaAlvo - hora) * Math.min(1, dt * 7); if (Math.abs(horaAlvo - hora) < .01) hora = horaAlvo;
+  porHora(hora); fios(hora, dt); escreverHora(); raios(dt);
+  if (!voo) { ctl.target.x = lim(ctl.target.x, -19, 19); ctl.target.z = lim(ctl.target.z, -19, 20); ctl.target.y = lim(ctl.target.y, 0, .8); }
+  if (lado > .001 && !estreito()) camera.setViewOffset(larg, alt, lado * 180, 0, larg, alt); else if (estreito() && lado > .001) camera.setViewOffset(larg, alt, 0, lado * alt * .2, larg, alt); else camera.clearViewOffset();
+  camera.updateProjectionMatrix(); camera.updateMatrixWorld();
+  VP.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse); uN.inv.value.copy(VP).invert(); uN.olho.value.copy(camera.position);
+  uN.hist.value = rtB.texture; uN.mistura.value = corte ? 1 : .13; uN.q.value = quadro % 64; corte = false;
+  U.dist.value = camera.position.distanceTo(ctl.target); U.olhoG.value.copy(camera.position);
+  { const k = U.kc.value, y0 = Math.min(.8, chaoFoco() + .25 * k), y1 = Math.min(2.7, y0 + .66 * k), a = U.abre.value; U.Y0.value = .8 + (y0 - .8) * a; U.Y1.value = 2.7 + (y1 - 2.7) * a; }
+  if (U.tem2.value > 0) U.tem2.value = Math.min(1, U.tem2.value + dt * 1.2);
+  uCort.anda.value = perto && cortina.visible && (!voo || voo.s > .62) ? Math.min(1, uCort.anda.value + dt / 2.2) : Math.max(0, uCort.anda.value - dt * 1.6);
+  if (quadro % 4 === 1) { U.sombras.value = null; passe(mSombra, rtSombra); U.sombras.value = rtSombra.texture; }
+  renderer.setRenderTarget(rtCena); renderer.setClearColor(0, 0); renderer.clear(); renderer.render(cena, camera);
+  passe(mNuvem, rtA); uN.antes.value.copy(VP);
+  uF.tCena.value = rtCena.texture; uF.tNuv.value = rtA.texture; passe(mFinal, null);
+  [rtA, rtB] = [rtB, rtA]; pino(); escreverNomes(dt);
+}
+ctl.addEventListener("start", () => ctl.mexendo = true); ctl.addEventListener("end", () => ctl.mexendo = false);
+let ult = performance.now(); const tempos = [];
+desenhar(.016); $("espera").classList.add("fim");
+renderer.setAnimationLoop(a => { const dt = Math.min(.05, Math.max(.001, (a - ult) / 1000)); tempos.push(a - ult); if (tempos.length > 120) tempos.shift(); ult = a; desenhar(dt);
+  if (quadro % 150 === 0 && !voo && fina > (LEVE ? .2 : .3) && !document.hidden && PREVIA.fps() > 6 && PREVIA.fps() < 38) { fina -= LEVE ? .05 : .1; tamanho(); }          // maquina mais fraca: nuvem mais leve
+  if (perto && !voo && camera.position.distanceTo(ctl.target) > 9 * Math.max(1, U.kc.value)) voar(false); });
+rotulo(); if (pedida) setTimeout(() => irPara(cid), 900);
+window.PREVIA = { irPara, cidades, cid: () => cid, LEVE, voar, desenhar, U, ctl, aplicar, atual, renderer, nomes, irHora: h => { tocar(false); horaAlvo = hora = h; $("hora").value = h; }, fps: () => 1000 / (tempos.reduce((x, y) => x + y, 0) / tempos.length), avancar: s => { for (let i = 0; i < s * 30; i++) desenhar(1 / 30); } };
+</script>
+<script>addEventListener("error", e => { const m = document.getElementById("espera"); if (!m.classList.contains("fim")) m.textContent = "Não consegui montar o mapa: " + (e.message || "sem internet para carregar o 3D"); }, true);
+addEventListener("unhandledrejection", () => { const m = document.getElementById("espera"); if (!m.classList.contains("fim") && m.textContent.startsWith("Montando")) m.textContent = "Não consegui montar o mapa. Confira a internet e abra de novo."; });</script>
+</body>
+</html>
