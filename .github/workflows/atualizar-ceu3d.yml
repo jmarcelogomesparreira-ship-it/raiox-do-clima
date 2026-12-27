@@ -1,0 +1,42 @@
+name: Etapa 8 - céu do mapa 3D
+
+# Todo dia à 00:25 de Brasília (com uma segunda chance às 05:25) e na mão pela aba Actions.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "25 3 * * *"
+    - cron: "25 8 * * *"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: atualizar-ceu3d
+  cancel-in-progress: false
+
+jobs:
+  ceu:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Nuvens, chuva, calor e vento do dia
+        run: node src/etapa8_ceu3d.mjs
+
+      - name: Salvar no repositório
+        run: |
+          git config user.name "robo-do-clima"
+          git config user.email "actions@github.com"
+          git add dados/ceu3d.json
+          if git diff --cached --quiet; then
+            echo "Nada mudou."
+          else
+            git commit -m "Céu do mapa 3D atualizado"
+            git pull --rebase
+            git push
+          fi
