@@ -72,7 +72,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .cartao small{display:block;margin-top:12px;color:var(--suave);font-size:12px}
 .espera{position:fixed;inset:0;display:grid;place-items:center;background:#050b11;transition:opacity .8s;padding:30px;text-align:center}
 .espera.fim{opacity:0;pointer-events:none}
-@media(max-width:1240px){.tempo{left:28px;right:28px;width:auto;bottom:100px}}
+@media(max-width:1240px){.cartao{top:calc(50% - 40px);max-height:calc(100vh - 240px)}.tempo{left:28px;right:28px;width:auto;bottom:100px}}
 @media(max-width:760px){.topo,.linha,.barra,.fontes{left:12px}.topo{top:calc(12px + env(safe-area-inset-top))}.topo h1{font-size:19px}
 .linha{top:calc(66px + env(safe-area-inset-top));right:12px}.busca{flex:1;width:auto}.busca input{font-size:16px}.legenda .miolo{width:calc(100vw - 24px);max-height:52vh}
 .barra{bottom:calc(28px + env(safe-area-inset-bottom));right:12px;flex-wrap:nowrap}.barra button{min-height:44px;padding:8px 14px}#ir{flex:1;max-width:none}#bMais{display:block}
@@ -153,6 +153,7 @@ function texAltura(f, N) {
   t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true; t.f = f; t.N = N; return t;
 }
 const figura = u => new Promise((ok, erro) => { const i = new Image(); i.crossOrigin = "anonymous"; i.onload = () => ok(i); i.onerror = () => erro(new Error("imagem " + u)); i.src = u; });
+const insistir = u => figura(u).catch(() => new Promise(r => setTimeout(r, 700)).then(() => figura(u)));       // segunda chance para pedaço que falhou
 const pontosDe = (w, h, fn) => { const c = document.createElement("canvas"); c.width = w; c.height = h; const g = c.getContext("2d", { willReadFrequently: true }); fn(g); return g.getImageData(0, 0, w, h).data; };
 async function texFoto(src) {
   const t = await new THREE.TextureLoader().loadAsync(src);
@@ -460,7 +461,7 @@ function contorno(c) {
 async function relevoPerto(oeste, sul, lado, N) {
   const z = Math.max(5, Math.min(11, Math.round(9 - Math.log2(lado / 3)))), n = 2 ** z * 256, px = lon => (lon + 180) / 360 * n, py = lat => (1 - Math.asinh(Math.tan(lat * Math.PI / 180)) / Math.PI) / 2 * n;
   const x0 = Math.floor(px(oeste) / 256), x1 = Math.floor((px(oeste + lado) + 1) / 256), y0 = Math.floor(py(sul + lado) / 256), y1 = Math.floor((py(sul) + 1) / 256), W = (x1 - x0 + 1) * 256, H = (y1 - y0 + 1) * 256, pecas = [];
-  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) pecas.push(figura(`https://s3.amazonaws.com/elevation-tiles-prod/terrarium/${z}/${x}/${y}.png`).then(i => [i, (x - x0) * 256, (y - y0) * 256]));
+  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) pecas.push(insistir(`https://s3.amazonaws.com/elevation-tiles-prod/terrarium/${z}/${x}/${y}.png`).then(i => [i, (x - x0) * 256, (y - y0) * 256]));
   const prontas = await Promise.all(pecas), p = pontosDe(W, H, g => prontas.forEach(([i, x, y]) => g.drawImage(i, x, y))), f = new Float32Array(N * N);
   const v = (x, y) => { const k = (Math.min(H - 1, Math.max(0, y)) * W + Math.min(W - 1, Math.max(0, x))) * 4; return Math.max(0, p[k] * 256 + p[k + 1] + p[k + 2] / 256 - 32768) / 1000; };
   for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
@@ -471,8 +472,9 @@ async function relevoPerto(oeste, sul, lado, N) {
 }
 async function satelitePerto(oeste, sul, lado, tam) {
   const z = Math.max(5, Math.min(12, Math.round(Math.log2(180 * tam / 256 / lado)))), p = 180 / 2 ** z, e = tam / lado, norte = sul + lado, c = document.createElement("canvas"), pedidos = []; c.width = c.height = tam; const g = c.getContext("2d"); let falhas = 0;
+  { const f = tFoto.image, k = f.width / LADO; g.drawImage(f, (oeste - O) * k, (S + LADO - norte) * k, lado * k, lado * k, 0, 0, tam, tam); }        // fundo: se um pedaço não chegar, fica a imagem do Brasil inteiro
   for (let l = Math.floor((90 - norte) / p); l <= Math.floor((90 - sul) / p); l++) for (let k = Math.floor((oeste + 180) / p); k <= Math.floor((oeste + lado + 180) / p); k++)
-    pedidos.push(figura(`https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless/default/WGS84/${z}/${l}/${k}.jpg`).then(i => { const x = Math.round((k * p - 180 - oeste) * e), y = Math.round((norte - 90 + l * p) * e), x2 = Math.round(((k + 1) * p - 180 - oeste) * e), y2 = Math.round((norte - 90 + (l + 1) * p) * e); g.drawImage(i, x, y, x2 - x, y2 - y); }, () => falhas++));
+    pedidos.push(insistir(`https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless/default/WGS84/${z}/${l}/${k}.jpg`).then(i => { const x = Math.round((k * p - 180 - oeste) * e), y = Math.round((norte - 90 + l * p) * e), x2 = Math.round(((k + 1) * p - 180 - oeste) * e), y2 = Math.round((norte - 90 + (l + 1) * p) * e); g.drawImage(i, x, y, x2 - x, y2 - y); }, () => falhas++));
   await Promise.all(pedidos); if (falhas > pedidos.length * .1) throw new Error("satélite incompleto");
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
 }
