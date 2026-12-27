@@ -4,6 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Raio-X do Clima · Brasil em 3D</title>
+<meta name="description" content="O clima do Brasil em 3D: nuvens, calor, rios e a previsão de qualquer município.">
+<meta name="theme-color" content="#050b11">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" type="image/png" href="../docs/icones/icone-192.png">
+<link rel="apple-touch-icon" href="../docs/icones/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Raio-X do Clima · Brasil em 3D">
+<meta property="og:description" content="O clima do Brasil em 3D: nuvens, calor, rios e a previsão de qualquer município.">
+<meta property="og:url" content="https://jmarcelogomesparreira-ship-it.github.io/raiox-do-clima/3d/">
+<meta property="og:image" content="https://jmarcelogomesparreira-ship-it.github.io/raiox-do-clima/docs/previa-3d.jpg">
 <style>
 :root{--tinta:#eef4f8;--suave:#9fb2c0;--fundo:rgba(10,20,29,.82);--linha:rgba(190,215,230,.16);--quente:#ff8a4a}
 *{box-sizing:border-box}
@@ -73,6 +83,14 @@ button:focus-visible,a:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .cartao small{display:block;margin-top:12px;color:var(--suave);font-size:12px}
 .espera{position:fixed;inset:0;display:grid;place-items:center;background:#050b11;transition:opacity .8s;padding:30px;text-align:center}
 .espera.fim{opacity:0;pointer-events:none}
+.opcoes{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.opcoes button{min-height:42px;padding:8px 10px;text-align:left;background:#14242f;border:1px solid var(--linha);border-radius:10px}
+.opcoes button:hover{background:#1d3140}.opcoes button[aria-pressed=true]{background:#eef4f8;color:#0b1a25;font-weight:650}.opcoes button:disabled{opacity:.4}
+.escala{position:fixed;left:28px;top:140px;width:330px;padding:10px 14px 12px;background:var(--fundo);border:1px solid var(--linha);border-radius:12px;font-size:13px;z-index:1}
+.escala[hidden]{display:none}.escala b{display:block;padding-right:34px;font-size:14px}.escala p{margin:6px 0 0;color:#cbd8e1}.escala small{color:var(--suave)}
+.escala .fechar{position:absolute;right:2px;top:0;width:40px;height:40px;border:0;background:none;font-size:20px}
+.faixa{height:10px;border-radius:5px;margin:8px 0 3px}.marcas2{display:flex;justify-content:space-between;color:var(--suave);font-size:11.5px;font-variant-numeric:tabular-nums}
+.classes{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:7px}.classes i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
 @media(max-width:1240px){.cartao{top:calc(50% - 40px);max-height:calc(100vh - 240px)}.tempo{left:28px;right:28px;width:auto;bottom:100px}}
 @media(max-width:760px){.topo,.linha,.barra,.fontes{left:12px}.topo{top:calc(12px + env(safe-area-inset-top))}.topo h1{font-size:19px}
 .linha{top:calc(66px + env(safe-area-inset-top));right:12px}.busca{flex:1;width:auto}.busca input{font-size:16px}.legenda .miolo{width:calc(100vw - 24px);max-height:52vh}
@@ -83,7 +101,8 @@ button:focus-visible,a:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .cartao h2{font-size:18px;padding-right:90px}.cartao .agora{margin:0 0 8px}.cartao .agora b{font-size:40px}.recado{padding:10px 12px}.recado strong{font-size:16px}.samu{margin-top:10px}
 #cMais{display:block;position:absolute;right:8px;top:6px;min-height:44px;padding:0 10px;background:none;border:0;color:#bfe3ff}
 .cartao:not(.cheio) :is(.dicas,small){display:none}}
-@media(max-height:480px){.topo{top:8px}.topo h1{font-size:18px}.cartao{top:12px;bottom:12px;right:12px;left:auto;width:270px;max-height:none;padding:14px 16px}.cartao,.cartao.on{transform:none}.tempo{left:12px;right:auto;width:300px;bottom:72px}.barra{bottom:22px;right:auto}.fontes{bottom:4px}.linha{top:62px;right:auto}.busca{width:240px;flex:none}.barra button{padding:7px 9px;font-size:14px}#ir{max-width:150px}.legenda .miolo{max-height:50vh;left:0;right:auto}}
+@media(max-width:760px){.linha{flex-wrap:wrap}.busca{flex:1 1 100%}.linha .miolo{position:fixed;left:12px;right:12px;width:auto;top:calc(166px + env(safe-area-inset-top))}.escala{left:12px;right:12px;width:auto;top:calc(166px + env(safe-area-inset-top))}.cartao.on~.escala{display:none}}
+@media(max-height:480px){.linha{flex-wrap:nowrap}.linha .miolo{position:absolute;width:330px}.escala{top:112px;left:12px;right:auto;width:300px}.escala small{display:none}.topo{top:8px}.topo h1{font-size:18px}.cartao{top:12px;bottom:12px;right:12px;left:auto;width:270px;max-height:none;padding:14px 16px}.cartao,.cartao.on{transform:none}.tempo{left:12px;right:auto;width:300px;bottom:72px}.barra{bottom:22px;right:auto}.fontes{bottom:4px}.linha{top:62px;right:auto}.busca{width:240px;flex:none}.barra button{padding:7px 9px;font-size:14px}#ir{max-width:150px}.legenda .miolo{max-height:50vh;left:0;right:auto}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 </head>
@@ -114,12 +133,16 @@ button:focus-visible,a:focus-visible{outline:2px solid #fff;outline-offset:2px}
   <h2>É dado</h2>
   <p>Onde tem nuvem, chuva e trovoada, a temperatura e o sentido do vento a 1.500 m: previsão Open-Meteo, de 3 em 3 horas. Entre uma e outra, a passagem é suavizada. As horas são as de Brasília.</p>
   <p>Relevo, imagem de satélite, limites, posição dos rios e das cidades.</p>
+  <p>Chuva, umidade, dias sem chuva e temperatura: Open-Meteo, em pontos a cada 110 km. Os avisos são do INMET. O risco de fogo é um índice simplificado deste site, não um aviso oficial.</p>
   <h2>É desenho</h2>
   <p>O formato de cada nuvem, os fios e as ondas de calor, os raios e as luzes das cidades. A velocidade está acelerada.</p>
   <p>O relevo está mais alto e os rios mais largos que o real, para aparecerem de longe.</p>
   <h2>Fontes</h2>
   <p>Open-Meteo (CC BY 4.0), IBGE, INMET, Natural Earth, municipios-brasileiros (MIT), Terrain Tiles (AWS), Sentinel-2 cloudless por EOX (Copernicus 2016).</p>
-</div></details></div>
+</div></details>
+<details class="legenda" id="dados"><summary>Chuva, fogo e avisos</summary><div class="miolo"><div class="opcoes" id="opcoes"></div>
+  <p id="dadosNota">Pinta o mapa com a informação escolhida. Nuvens e calor saem da frente e voltam depois.</p></div></details></div>
+<section class="escala" id="escala" aria-live="polite" hidden></section>
 <div class="tempo"><button id="toca" aria-label="Passar as horas"><svg viewBox="0 0 24 24"><path id="icone" d="M7 4l13 8-13 8z"/></svg></button>
   <input id="hora" type="range" min="0" max="24" step="0.25" value="15" aria-label="Hora do dia">
   <div class="marcas"><span>0h</span><span>6h</span><span>12h</span><span>18h</span><span>24h</span></div></div>
@@ -142,7 +165,7 @@ const X = lon => lon - CX, Z = lat => CY - lat;
 const ALT = .24;                 // unidades por km de altitude (exagero proposital)
 // Andar das nuvens: no pouso ele desce para as nuvens ficarem perto da cidade
 
-let renderer; try { renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: "high-performance" }); } catch { falhou("Este aparelho não consegue abrir o mapa 3D. O mapa comum funciona: volte para a página inicial."); }
+let renderer; try { renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: "high-performance" }); } catch { const m = location.hash.match(/m=\d{7}/); location.replace("../index.html" + (m ? "#" + m[0] : "?comum")); falhou("Este aparelho não abre o mapa 3D. Abrindo o mapa comum…"); }
 renderer.autoClear = false;
 document.body.prepend(renderer.domElement);
 renderer.extensions.get("OES_texture_float_linear");
@@ -243,7 +266,7 @@ const U = {
   alt: { value: tAlt }, alt2: { value: vazia }, foto: { value: tFoto }, foto2: { value: vazia },
   perto: { value: new THREE.Vector3(0, 0, 1) },
   Y0: { value: .8 }, Y1: { value: 2.7 }, qN: { value: Array(17).fill(.5) }, qV: { value: Array(17).fill(.5) }, olhoG: { value: new THREE.Vector3() }, vento: { value: rtCeu[2].texture }, hora: { value: 15 }, rio: { value: 1 },
-  dist: { value: 60 }, sombras: { value: null }, foco: { value: foco }, kc: { value: 1 }, luz: { value: foco.clone() }, kl: { value: 1 }, escuro: { value: 0 }, kN: { value: 1 }, offN: { value: new THREE.Vector3() }, tem2: { value: 0 }, abre: { value: 0 }, nuvem: { value: 1 }, calor: { value: 1 }, raio: { value: new THREE.Vector4(0, 1.4, 0, 0) }
+  dist: { value: 60 }, sombras: { value: null }, foco: { value: foco }, kc: { value: 1 }, luz: { value: foco.clone() }, kl: { value: 1 }, escuro: { value: 0 }, kN: { value: 1 }, offN: { value: new THREE.Vector3() }, tem2: { value: 0 }, abre: { value: 0 }, nuvem: { value: 1 }, calor: { value: 1 }, camada: { value: vazia }, cMix: { value: 0 }, raio: { value: new THREE.Vector4(0, 1.4, 0, 0) }
 };
 const COMUM = `
   precision highp sampler3D;
@@ -315,7 +338,7 @@ porHora(15);
 /* ---------- Relevo ---------- */
 const chao = new THREE.Mesh(new THREE.PlaneGeometry(LADO, LADO, LEVE ? 380 : 700, LEVE ? 380 : 700).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({
   uniforms: U, vertexShader: `${COMUM} varying vec3 vP; void main(){ vP=position; vP.y=altura(emUv(position.xz))*ALT; gl_Position=projectionMatrix*viewMatrix*vec4(vP,1.); }`,
-  fragmentShader: `${COMUM} varying vec3 vP;
+  fragmentShader: `${COMUM} varying vec3 vP; uniform sampler2D camada; uniform float cMix;
   void main(){
     vec2 uv=emUv(vP.xz); vec4 m=texture(mapa,uv); vec2 fu; float fora=1.; if(m.r<.5){ fora=pertoPeso(uv,fu)*abre; if(fora<.02) discard; }   // no pouso, o mar e os vizinhos aparecem pela imagem
     float q=texture(ceuB,uv).r*calor;
@@ -334,7 +357,10 @@ const chao = new THREE.Mesh(new THREE.PlaneGeometry(LADO, LADO, LEVE ? 380 : 700
     float onda=.5+.5*sin(dot(vP.xz,dirV)*.62-t*.75+on*2.2); float massa=q*(.6+.5*(on-.4)+.34*onda*onda*(1.-abre));
     vec3 brasa=mix(vec3(1.,.42,.06),vec3(.95,.07,.02),smoothstep(.2,.75,massa));
     cor=mix(cor,brasa*mix(.4,1.,dd)*(.35+.8*dif*mix(.6,1.,sombra)),clamp(massa,0.,1.)*mix(.07,.74,(1.-abre)*smoothstep(1.5,14.,dist)));
-    cor=mix(cor,vec3(mix(.4,.95,dd)),mix(m.g*.34,smoothstep(.8,1.,m.g)*.05,w));
+    if(cMix>.01&&m.r>.5){   // camada de dados: desfaz a curva final para a cor bater com a da escala, seja dia ou noite
+      vec4 cam=texture(camada,uv); vec3 y=min(cam.rgb*clamp(.62+.5*dot(n,vec3(-.505,.808,-.303)),.35,1.05),.9), A=2.51-2.43*y, B=.03-.59*y;
+      cor=mix(cor,(sqrt(B*B+.56*A*y)-B)/(2.*A)/.86,cam.a*cMix*.88*(1.-.85*abre)); }
+    cor=mix(cor,vec3(mix(mix(.4,.95,dd),.03,cMix)),mix(m.g*.34,smoothstep(.8,1.,m.g)*.05,w));
     cor*=1.-.72*abre*escuro*smoothstep(.24,.8,length(vP.xz-luz.xz)/kl);
     gl_FragColor=m.r<.5?vec4(cor*fora*.62,fora):vec4(cor,1.); }` }));
 chao.frustumCulled = false; cena.add(chao);
@@ -424,7 +450,7 @@ const nomesRio = [];
         if (i) ac += Math.hypot(x - a[0], z - a[1]);
         for (const l of [-1, 1]) { pos.push(x, y, z); lad.push(-dz / m * l, dx / m * l, l); inf.push(ac, MEIA[Math.max(1, r.ordem)]); }
         if (i) { const q = b0 + i * 2; ind.push(q - 2, q - 1, q, q, q - 1, q + 1); }
-        if (r.nome && r.nome !== "Braco Menor" && ac > prox && haloEm(x, z) > 170) { prox = ac + 7; const n = r.nome === "Amazonas" && x + CX < -60 ? "Solimões" : CERTO[r.nome] || r.nome; nomesRio.push({ txt: /^Rio /.test(n) ? n : "Rio " + n, x, y: y + .03, z, ate: r.ordem <= 2 ? 60 : r.ordem <= 5 ? 42 : r.ordem <= 7 ? 25 : 15, desde: 0, tipo: "rio", prio: 400 - r.ordem * 20 }); }
+        if (r.nome && r.nome !== "Braco Menor" && ac > prox && haloEm(x, z) > 170) { prox = ac + 7; const n = r.nome === "Amazonas" && x + CX < -60 ? "Solimões" : r.nome === "Paraná" && r.ordem === 2 ? (CY - z > -17.9 ? "Cuiabá" : "Paraguai") : CERTO[r.nome] || r.nome; nomesRio.push({ txt: /^Rio /.test(n) ? n : "Rio " + n, x, y: y + .03, z, ate: r.ordem <= 2 ? 60 : r.ordem <= 5 ? 42 : r.ordem <= 7 ? 25 : 15, desde: 0, tipo: "rio", prio: 400 - r.ordem * 20 }); }
       });
     }
   }
@@ -512,14 +538,14 @@ async function escolher(c) {
 }
 
 /* ---------- Nuvens com volume ---------- */
-const uN = { ...U, inv: { value: new THREE.Matrix4() }, antes: { value: new THREE.Matrix4() }, olho: { value: new THREE.Vector3() }, hist: { value: null }, mistura: { value: 1 }, q: { value: 0 } };
+const uN = { ...U, inv: { value: new THREE.Matrix4() }, olho: { value: new THREE.Vector3() }, q: { value: 0 }, mexe: { value: 0 }, canto: { value: new THREE.Vector2() }, cheio: { value: new THREE.Vector2(1, 1) } };
 const mNuvem = new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: uN, vertexShader: VT, fragmentShader: `${COMUM}
-  varying vec2 vUv; uniform mat4 inv,antes; uniform vec3 olho; uniform sampler2D hist; uniform float mistura,q;
+  uniform mat4 inv; uniform vec3 olho; uniform float q,mexe; uniform vec2 canto,cheio;
   float hg(float c,float g){ return (1.-g*g)/pow(1.+g*g-2.*g*c,1.5)*.0796; }
   vec2 andar(vec3 o,vec3 d,float a,float b){ vec3 i=1./d, m=(vec3(-20.5,a,-20.5)-o)*i, n=(vec3(20.5,b,20.5)-o)*i, e=min(m,n), f=max(m,n); return vec2(max(max(e.x,e.y),max(e.z,0.)),min(f.x,min(f.y,f.z))); }
   void nuvens(vec3 d,float j,inout vec4 r){
     vec2 b=andar(olho,d,Y0,Y1); if(b.y<=b.x) return;
-    float esc=(Y1-Y0)/1.9, passo=max(.04*esc,(b.y-b.x)/${LEVE ? 38 : 60}.), s=b.x+passo*j, c=dot(d,sol), fase=mix(hg(c,.55),hg(c,-.2),.45)*4.2+.35;
+    float esc=(Y1-Y0)/1.9, passo=max(.04*esc,(b.y-b.x)/${LEVE ? 38 : 60}.)*(1.+.4*mexe), s=b.x+passo*j, c=dot(d,sol), fase=mix(hg(c,.55),hg(c,-.2),.45)*4.2+.35;
     for(int i=0;i<${LEVE ? 46 : 72}&&s<b.y&&r.a<.985;i++){
       vec3 p=olho+d*s; float k=densidade(p,true);
       if(k>.004){
@@ -549,13 +575,24 @@ const mNuvem = new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, u
     }
   }
   void main(){
-    vec4 w=inv*vec4(vUv*2.-1.,1.,1.); vec3 d=normalize(w.xyz/w.w-olho);
-    float j=fract(52.9829189*fract(dot(gl_FragCoord.xy+5.588238*q,vec2(.06711056,.00583715))));
+    vec2 pt=floor(gl_FragCoord.xy)*2.+canto+.5; vec4 w=inv*vec4(pt/cheio*2.-1.,1.,1.); vec3 d=normalize(w.xyz/w.w-olho);
+    float j=fract(52.9829189*fract(dot(pt+5.588238*q,vec2(.06711056,.00583715))));
     vec4 r=vec4(0.);
-    if(olho.y<Y0){ baixo(d,j,r); nuvens(d,j,r); } else { nuvens(d,j,r); baixo(d,j,r); }
+    bool tem=nuvem>.03;                              // botão Nuvens desligado: nem calcula
+    if(olho.y<Y0){ baixo(d,j,r); if(tem) nuvens(d,j,r); } else { if(tem) nuvens(d,j,r); baixo(d,j,r); }
+    gl_FragColor=r; }` });
+
+/* Remonta a imagem inteira das nuvens: 1 ponto novo em cada 4 e o resto vem do quadro anterior, reposicionado */
+const uR = { novo: { value: null }, hist: { value: null }, inv: uN.inv, olho: uN.olho, canto: uN.canto, cheio: uN.cheio, mexe: uN.mexe, Y0: U.Y0, Y1: U.Y1, abre: U.abre, antes: { value: new THREE.Matrix4() }, corta: { value: 1 } };
+const mRemonta = new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: uR, vertexShader: VT, fragmentShader: `
+  varying vec2 vUv; uniform sampler2D novo,hist; uniform mat4 inv,antes; uniform vec3 olho; uniform vec2 canto,cheio; uniform float mexe,Y0,Y1,abre,corta;
+  void main(){
+    vec4 w=inv*vec4(vUv*2.-1.,1.,1.); vec3 d=normalize(w.xyz/w.w-olho);
+    vec2 pt=floor(gl_FragCoord.xy), cel=floor(pt*.5); bool meu=all(lessThan(abs(pt-cel*2.-canto),vec2(.5)));
+    vec4 r=meu?texelFetch(novo,ivec2(cel),0):texture(novo,((pt-canto)*.5+.5)/vec2(textureSize(novo,0)));
     float plano=abs(d.y)>.01?(mix(1.35,(Y0+Y1)*.5,abre)-olho.y)/d.y:20.; if(plano<0.||plano>400.) plano=30.;
     vec4 c=antes*vec4(olho+d*plano,1.); vec2 u=c.xy/c.w*.5+.5;
-    float k=(u.x<0.||u.y<0.||u.x>1.||u.y>1.||c.w<0.)?1.:mistura;
+    float k=(corta>.5||u.x<0.||u.y<0.||u.x>1.||u.y>1.||c.w<0.)?1.:meu?mix(.3,.5,mexe):.16*mexe;
     vec4 velho=texture(hist,u);
     gl_FragColor=mix(velho,r,k); }` });
 
@@ -579,13 +616,13 @@ const mFinal = new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, u
     cor=cor*(1.-n.a)+n.rgb;
     cor=aces(cor*.86); cor=mix(cor*12.92,1.055*pow(max(cor,vec3(1e-5)),vec3(1./2.4))-.055,step(.0031308,cor));
     gl_FragColor=vec4(cor+(h(gl_FragCoord.xy)-.5)/255.,1.); }` });
-let rtCena, rtA, rtB, larg, alt, corte = true, fina = LEVE ? .34 : .42;
+let rtCena, rtA, rtB, rtN, larg, alt, corte = true, fina = LEVE ? .34 : .42;
 function tamanho() {
   larg = innerWidth; alt = innerHeight; const pr = Math.min(devicePixelRatio, LEVE ? 1.35 : 1.5), w = Math.max(2, Math.round(larg * pr)), h = Math.max(2, Math.round(alt * pr));
   renderer.setPixelRatio(pr); renderer.setSize(larg, alt, false); camera.aspect = larg / alt;
-  [rtCena, rtA, rtB].forEach(r => r?.dispose());
+  [rtCena, rtA, rtB, rtN].forEach(r => r?.dispose());
   const o = { type: THREE.HalfFloatType, depthBuffer: false }, a = Math.round(w * fina), b = Math.round(h * fina);
-  rtCena = new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, samples: LEVE ? 2 : 4 }); rtA = new THREE.WebGLRenderTarget(a, b, o); rtB = new THREE.WebGLRenderTarget(a, b, o);
+  rtCena = new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, samples: LEVE ? 2 : 4 }); rtA = new THREE.WebGLRenderTarget(a, b, o); rtB = new THREE.WebGLRenderTarget(a, b, o); rtN = new THREE.WebGLRenderTarget(Math.ceil(a / 2), Math.ceil(b / 2), o); uN.cheio.value.set(a, b);
   uF.asp.value = larg / alt; uF.px.value.set(1 / a, 1 / b); corte = true;
 }
 addEventListener("resize", tamanho); tamanho();
@@ -627,7 +664,7 @@ async function irPara(c) {
   let ok = false; try { ok = c === cid && cortina.visible || await escolher(c); } finally { indo = false; }
   if (!ok) return;
   if (c === cid && de2 && Math.hypot(de2.oeste + de2.lado / 2 - CX - foco.x, CY - de2.sul - de2.lado / 2 - foco.z) > .1 && !buscando) regiao(foco.x + CX, CY - foco.z, Math.min(30, Math.max(1.2, 3.8 * U.kc.value)));
-  history.replaceState(null, "", "#m=" + c.id); mostrarCartao(c); voar(true);
+  history.replaceState(null, "", "#m=" + c.id); mostrarCartao(c); dizerPonto(c.lat, c.lon, "Em " + c.nome); voar(true);
 }
 function andarVoo(dt) {
   voo.s = Math.min(1, voo.s + dt / voo.dur); const { de, para, s, ida } = voo, e = io(s), m = (a, b, k) => a + (b - a) * k;
@@ -654,7 +691,7 @@ function raios(dt) {
 }
 
 /* ---------- Tela ---------- */
-const alvo = { nuvem: 1, calor: 1, rio: 1, nome: 1 };
+const alvo = { nuvem: 1, calor: 1, rio: 1, nome: 1, cMix: 0 };
 U.nome = { value: 1 };
 for (const [b, k] of [["bNuvem", "nuvem"], ["bCalor", "calor"], ["bRio", "rio"], ["bNome", "nome"]]) $(b).onclick = e => { alvo[k] = 1 - alvo[k]; e.currentTarget.setAttribute("aria-pressed", !!alvo[k]); };
 $("bMov").onclick = e => { calma = !calma; e.currentTarget.setAttribute("aria-pressed", !calma); };
@@ -696,11 +733,11 @@ async function normais(c) {
   if (n.some(x => !x)) throw new Error("normal incompleta"); const r = s.map((x, i) => +(x / n[i]).toFixed(1)); lembrar(chave, JSON.stringify(r)); return r;
 }
 let avisosInmet;
-const avisosDe = async c => ((await (avisosInmet ??= pegar("../dados/avisos.json").catch(() => null)))?.avisos || []).filter(a => a.geocodes.map(Number).includes(c.id) && a.inicio.slice(0, 10) <= D.quando && a.fim.slice(0, 10) >= D.quando)
+const avisosDe = async c => ((await buscarAvisos())?.avisos || []).filter(a => a.geocodes.map(Number).includes(c.id) && valendo(a))
   .sort((a, b) => b.nivel - a.nivel).filter((a, i, l) => l.findIndex(x => x.evento === a.evento) === i);
 async function mostrarCartao(c) {
   const ct = $("cartao"), titulo = `<h2>${esc(c.nome)}, ${c.uf}</h2>`, meu = () => c === cid; clima = null; ct.classList.remove("cheio"); ct.innerHTML = titulo + "<p>Buscando a previsão…</p>";
-  let i, av; try { [i, av] = await Promise.all([buscarClima(c), avisosDe(c)]); } catch {
+  let i, av, reg; try { [i, av, reg] = await Promise.all([buscarClima(c), avisosDe(c), daRegiao(c).catch(() => null)]); } catch {
     if (!meu()) return; ct.innerHTML = titulo + "<p>A previsão desta cidade não respondeu agora.</p>"; const b = document.createElement("button"); b.className = "samu"; b.style.cssText = "border:0;background:#eef4f8;color:#0b1a25;width:100%"; b.textContent = "Tentar de novo"; b.onclick = () => mostrarCartao(c); ct.append(b); return; }
   if (!meu()) return;
   const mes = MESES[mm - 1], pintar = normal => {
@@ -710,7 +747,7 @@ async function mostrarCartao(c) {
     const chuva = i.chuva >= 1 ? `Chuva prevista: ${n1(i.chuva)} mm no dia.` : "Sem chuva importante hoje.", cheio = ct.classList.contains("cheio");
     const dicas = [...av.map(a => `Aviso do INMET: <b>${esc(a.evento)}</b>, ${esc(a.severidade.toLowerCase())}.`),
       ...(temporal ? ["Tire da tomada o que puder e não fique debaixo de árvore.", "Não atravesse rua ou estrada alagada."] : []),
-      ...(calor ? ["Beba água mesmo sem sede.", "Evite o sol das 10h às 16h.", "Olho em criança, idoso e animal."] : i.umidade < 30 ? ["Ar muito seco: beba água e não faça queimada."] : []), chuva,
+      ...(calor ? ["Beba água mesmo sem sede.", "Evite o sol das 10h às 16h.", "Olho em criança, idoso e animal."] : i.umidade < 30 ? ["Ar muito seco: beba água e não faça queimada."] : []), chuva, ...(reg ? [reg] : []),
       ...(calor || temporal ? [] : [`Menor umidade do ar: ${n0(i.umidade)}%.`, `Vento de até ${n0(i.vento)} km/h.`])];
     ct.innerHTML = `${titulo}<button id="cMais" aria-expanded="${cheio}">${cheio ? "Ver menos" : "Ver mais"}</button><div class="agora"><b id="cT"></b><span id="cC"></span></div>
       <div class="recado ${calor || temporal ? "" : "bom"}"><strong>${temporal ? `Cuidado: aviso de ${esc(temporal.evento.toLowerCase())}` : (calor ? "Cuidado: " : "") + (normal === undefined && calor ? "muito calor hoje" : normal === undefined ? "Buscando o normal do mês" : frase)}.</strong><p>${temporal && normal != null ? frase + ". " : ""}Hoje chega a ${n0(i.max)} °C.${normal == null ? "" : ` O normal de ${mes} é ${n0(normal)} °C.`}</p></div>
@@ -722,6 +759,69 @@ async function mostrarCartao(c) {
     clima = i; horaEscrita = ""; escreverHora();
   };
   pintar(undefined); normais(c).catch(() => null).then(n => { if (meu()) pintar(n ? n[mm - 1] : null); });
+}
+/* ---------- Camadas de dados pintadas no relevo ---------- */
+const AZUIS = ["#f4f9fd", "#d3e6f5", "#9ecae1", "#5ea8d6", "#2b7bba", "#105ba4", "#08306b"];
+const CAMADAS = {
+  chuva7: { curto: "Chuva em 7 dias", nome: "Chuva nos últimos 7 dias", un: "mm", stops: [0, 5, 15, 30, 60, 100, 160], cores: AZUIS },
+  chuva30: { curto: "Chuva em 30 dias", nome: "Chuva nos últimos 30 dias", un: "mm", stops: [0, 25, 50, 100, 150, 250, 350], cores: AZUIS },
+  prev7: { curto: "Vai chover", nome: "Chuva prevista para 7 dias", un: "mm", stops: [0, 5, 15, 30, 60, 100, 160], cores: ["#f6f9f4", "#d6ecd2", "#a8dbb0", "#6cc1a0", "#33a199", "#167a8c", "#0b4f6c"] },
+  semchuva: { curto: "Dias sem chuva", nome: "Dias seguidos sem chuva", un: "dias", stops: [0, 3, 7, 15, 30, 45, 60], cores: ["#fdf8ee", "#fbe8c3", "#f6cc8a", "#e9a453", "#cf7a2c", "#a2531a", "#66320d"] },
+  tmax: { curto: "Temperatura", nome: "Temperatura máxima do dia", un: "°C", stops: [15, 20, 25, 30, 33, 36, 40], cores: ["#fff7d9", "#fee6a6", "#fdc671", "#fb9a4b", "#ef6a32", "#cf3a20", "#8b1a10"] },
+  urmin: { curto: "Umidade do ar", nome: "Menor umidade do ar no dia", un: "%", stops: [15, 20, 30, 40, 60, 80, 100], cores: ["#7a2e05", "#b4500e", "#e07b2a", "#f6b26b", "#fde2bf", "#f3f6f4", "#ffffff"] },
+  fogo: { curto: "Risco de fogo", nome: "Risco de fogo (índice simplificado)", rotulos: ["Baixo", "Moderado", "Alto", "Muito alto", "Crítico"], cores: ["#2f9e5b", "#e6c229", "#f18a3c", "#dc3c3d", "#7e1416"] },
+  avisos: { curto: "Avisos do INMET", nome: "Avisos do INMET para hoje", rotulos: ["Perigo potencial", "Perigo", "Grande perigo"], cores: ["#f5d90a", "#f28c1c", "#e0241b"] }
+};
+let gradeP, camadaOn = null, antesDela = null, pedidoCamada = 0; const pintadas = new Map(), rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+const grade = () => gradeP ??= pegar("../dados/camadas.json").catch(e => { gradeP = null; throw e; });
+const buscarAvisos = () => avisosInmet ??= pegar("../dados/avisos.json").catch(() => { avisosInmet = undefined; return null; });
+const valendo = a => a.inicio.slice(0, 10) <= D.quando && a.fim.slice(0, 10) >= D.quando;
+function valorGrade(G, k, lat, lon) {
+  const v = G.campos[k]; if (!v) return null; const gi = (lat - G.lat0) / G.passo - .5, gj = (lon - G.lon0) / G.passo - .5, i0 = Math.floor(gi), j0 = Math.floor(gj), fi = gi - i0, fj = gj - j0; let soma = 0, peso = 0;
+  for (const [di, dj, w] of [[0, 0, (1 - fi) * (1 - fj)], [1, 0, fi * (1 - fj)], [0, 1, (1 - fi) * fj], [1, 1, fi * fj]]) { const i = i0 + di, j = j0 + dj, x = i < 0 || j < 0 || i >= G.nlat || j >= G.nlon ? null : v[i * G.nlon + j]; if (x != null) { soma += x * w; peso += w; } }
+  return peso > .05 ? soma / peso : null;
+}
+function corDe(def, v) {
+  const c = def.cores.map(rgb); if (def.rotulos) return c[lim(Math.round(v), 0, c.length - 1)]; const s = def.stops; if (v <= s[0]) return c[0];
+  for (let k = 1; k < s.length; k++) if (v <= s[k]) { const t = (v - s[k - 1]) / (s[k] - s[k - 1]); return c[k - 1].map((x, i) => x + (c[k][i] - x) * t); }
+  return c.at(-1);
+}
+async function pintura(k) {
+  if (pintadas.has(k)) return pintadas.get(k); const def = CAMADAS[k]; let cv;
+  if (k === "avisos") {
+    const l = await buscarAvisos(); if (!l) throw new Error("avisos");
+    cv = desenho(1024, (g, p) => { for (const a of l.avisos.filter(a => a.poligono && valendo(a)).sort((a, b) => a.nivel - b.nivel)) { g.beginPath(); for (const r of aneisDe(a.poligono)) { r.forEach(([x, y], i) => g[i ? "lineTo" : "moveTo"]((x - O) / LADO * p, (S + LADO - y) / LADO * p)); g.closePath(); } g.fillStyle = def.cores[lim(a.nivel, 1, 3) - 1]; g.fill("evenodd"); } });
+  } else {
+    const G = await grade(); if (!G.campos[k]) throw new Error("sem " + k); const N = 384;
+    cv = desenho(N, g => { const im = g.createImageData(N, N); for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const v = valorGrade(G, k, S + LADO - (y + .5) / N * LADO, O + (x + .5) / N * LADO); if (v != null) im.data.set([...corDe(def, v), 255], (y * N + x) * 4); } g.putImageData(im, 0, 0); });
+  }
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; pintadas.set(k, t); return t;
+}
+async function valorEm(k, lat, lon) {
+  if (k === "avisos") { const l = [...new Set(((await buscarAvisos())?.avisos || []).filter(a => a.poligono && valendo(a) && dentro(lon, lat, aneisDe(a.poligono))).map(a => a.evento.toLowerCase()))]; return l.length ? l.join(", ") : "nenhum aviso hoje"; }
+  const def = CAMADAS[k], v = valorGrade(await grade(), k, lat, lon); if (v == null) return null;
+  return def.rotulos ? def.rotulos[lim(Math.round(v), 0, 4)].toLowerCase() : k === "semchuva" ? `${n0(v)} ${Math.round(v) === 1 ? "dia" : "dias"}` : `${n0(v)} ${def.un}`;
+}
+async function dizerPonto(lat, lon, onde) { const k = camadaOn; if (!k) return; const v = await valorEm(k, lat, lon).catch(() => null); if (k === camadaOn && $("eValor")) $("eValor").innerHTML = v ? `${esc(onde)}: <b style="display:inline;padding:0">${esc(v)}</b>` : "Fora da área com dados"; }
+const apertar = (b, k) => $(b).setAttribute("aria-pressed", !!alvo[k]);
+async function verCamada(k) {
+  const eu = ++pedidoCamada; $("dados").open = false; const marcar = () => { for (const b of $("opcoes").children) b.setAttribute("aria-pressed", b.dataset.k === (camadaOn || "")); };
+  if (!k) { camadaOn = null; alvo.cMix = 0; $("escala").hidden = true; if (antesDela) { Object.assign(alvo, antesDela); antesDela = null; } apertar("bNuvem", "nuvem"); apertar("bCalor", "calor"); return marcar(); }
+  let t; const def = CAMADAS[k]; try { t = await pintura(k); } catch { if (eu === pedidoCamada) { $("dadosNota").textContent = "Não consegui buscar essa informação agora. Tente de novo daqui a pouco."; $("dados").open = true; } return; }
+  if (eu !== pedidoCamada) return;
+  U.camada.value = t; camadaOn = k; antesDela ??= { nuvem: alvo.nuvem, calor: alvo.calor }; Object.assign(alvo, { cMix: 1, nuvem: 0, calor: 0 }); apertar("bNuvem", "nuvem"); apertar("bCalor", "calor"); marcar();
+  const quando = (k === "avisos" ? await buscarAvisos() : await grade())?.atualizado || "", dia = `${quando.slice(8, 10)}/${quando.slice(5, 7)}`; if (eu !== pedidoCamada) return;
+  $("escala").innerHTML = `<b>${def.nome}</b><button class="fechar" aria-label="Tirar do mapa">×</button>${def.rotulos ? `<div class="classes">${def.rotulos.map((r, i) => `<span><i style="background:${def.cores[i]}"></i>${r}</span>`).join("")}</div>`
+    : `<div class="faixa" style="background:linear-gradient(90deg,${def.cores.join(",")})"></div><div class="marcas2">${def.stops.map((x, i) => `<span>${x}${i === def.stops.length - 1 ? " " + def.un : ""}</span>`).join("")}</div>`}<p id="eValor"></p><small>${k === "avisos" ? "INMET" : k === "fogo" ? "Índice deste site, não é aviso oficial" : "Open-Meteo, pontos a cada 110 km"}. Dados de ${dia}.</small>`;
+  $("escala").hidden = false; $("escala").querySelector(".fechar").onclick = () => verCamada(null); dizerPonto(cid.lat, cid.lon, "Em " + cid.nome);
+}
+$("opcoes").innerHTML = `<button data-k="" aria-pressed="true">Nenhuma</button>` + Object.entries(CAMADAS).map(([k, d]) => `<button data-k="${k}" aria-pressed="false">${d.curto}</button>`).join("");
+$("opcoes").onclick = e => { const b = e.target.closest("button"); if (b) verCamada(b.dataset.k || null); };
+for (const [a, b] of [["dados", "legenda"], ["legenda", "dados"]]) $(a).addEventListener("toggle", () => { if ($(a).open) $(b).open = false; });
+// Resumo da região no cartão da cidade
+async function daRegiao(c) {
+  const G = await grade(), [a, b, f] = ["chuva7", "semchuva", "fogo"].map(k => valorGrade(G, k, c.lat, c.lon)); if (a == null || b == null) return null; const d = G.atualizado;
+  return `Na região: ${n0(a)} mm de chuva em 7 dias${b >= 2 ? ` e ${n0(b)} dias seguidos sem chover` : ""}${f == null ? "" : `. Risco de fogo ${CAMADAS.fogo.rotulos[lim(Math.round(f), 0, 4)].toLowerCase()}`} (dados de ${d.slice(8, 10)}/${d.slice(5, 7)}).`;
 }
 /* Busca por nome, sem ligar para acento */
 {
@@ -756,7 +856,7 @@ for (const c of D.cidades) {
   nomes.push({ txt: c.nome, x: X(c.lon), y: altKm(c.lon, c.lat) * ALT + .02, z: Z(c.lat), tipo: "cidade", c, desde: 0, ate, prio: 500 + (c.cap ? 380 : 0) + Math.pow(c.pop / 1e4, .8) });
 }
 nomes.sort((a, b) => b.prio - a.prio).forEach(n => n.a = 0);
-const TELA = [".topo", ".linha", "#legenda[open] .miolo", ".barra", ".tempo", ".fontes", "#cartao"];
+const TELA = [".topo", ".linha", "#legenda[open] .miolo", "#dados[open] .miolo", "#escala", ".barra", ".tempo", ".fontes", "#cartao"];
 const cn = $("nomes"), gn = cn.getContext("2d"), FONTE = { uf: "650 12px Inter,'Segoe UI',sans-serif", cidade: "600 13px Inter,'Segoe UI',sans-serif", rio: "italic 500 12.5px Inter,'Segoe UI',sans-serif" }, COR = { uf: "rgba(255,255,255,.86)", cidade: "#fff", rio: "#a9dcff" };
 let tocaveis = [];
 function escreverNomes(dt) {
@@ -787,9 +887,13 @@ function escreverNomes(dt) {
 }
 const dentro = (x, y, aneis) => { let d = false; for (const a of aneis) for (let i = 0, j = a.length - 1; i < a.length; j = i++) { const [xi, yi] = a[i], [xj, yj] = a[j]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) d = !d; } return d; };
 const aneisDe = g => (g.type === "Polygon" ? [g.coordinates] : g.coordinates).flat();
-async function abrirPonto(px, py) {
+function pontoNo(px, py) {
   const raio = new THREE.Raycaster(); raio.setFromCamera(new THREE.Vector2(px / larg * 2 - 1, 1 - py / alt * 2), camera); const { origin: o, direction: d } = raio.ray; if (d.y > -.02) return;
   let y = .1, lon, lat; for (let i = 0; i < 4; i++) { const k = (y - o.y) / d.y; lon = o.x + d.x * k + CX; lat = CY - o.z - d.z * k; y = altKm(lon, lat) * ALT; }
+  return [lon, lat];
+}
+async function abrirPonto(px, py) {
+  const pt = pontoNo(px, py); if (!pt) return; const [lon, lat] = pt;
   const uf = D.estados.find(e => dentro(lon, lat, aneisDe(e.g)))?.uf; if (!uf || indo) return; indo = true; $("ir").textContent = textoIr = "Procurando o município…";
   try { await contorno({ uf, id: 0 }); const m = (await malhas.get(uf)).features.find(f => dentro(lon, lat, aneisDe(f.geometry))); indo = false; const c = m && porId(m.properties.id); if (c) irPara(c); } catch { indo = false; }
 }
@@ -797,7 +901,7 @@ const naMira = (x, y) => tocaveis.find(([r]) => x > r[0] - 5 && x < r[2] + 5 && 
 {
   const tela = renderer.domElement; let p0 = null;
   tela.addEventListener("pointerdown", e => p0 = e.isPrimary ? [e.clientX, e.clientY, performance.now()] : null);
-  tela.addEventListener("pointermove", e => { if (e.pointerType === "mouse" && !e.buttons) tela.style.cursor = naMira(e.clientX, e.clientY) ? "pointer" : "grab"; });
+  tela.addEventListener("pointermove", e => { if (e.pointerType === "mouse" && !e.buttons) { tela.style.cursor = naMira(e.clientX, e.clientY) ? "pointer" : "grab"; if (camadaOn) { const p = pontoNo(e.clientX, e.clientY); if (p) dizerPonto(p[1], p[0], "Aqui"); } } });
   tela.addEventListener("pointerup", e => {
     if (!p0 || voo || Math.hypot(e.clientX - p0[0], e.clientY - p0[1]) > 8 || performance.now() - p0[2] > 500) return; const n = naMira(e.clientX, e.clientY); if (!n) return abrirPonto(e.clientX, e.clientY);
     if (n.c) irPara(n.c); else voar(false, { x: n.x, y: 0, z: n.z, dist: estreito() ? 24 : 15, az: .1, pol: .72, lado: 0 }, 2.6);
@@ -810,7 +914,7 @@ function pino() {
 }
 
 let quadro = 0, tempo = 0, chaoL = chaoFoco();
-const VP = new THREE.Matrix4();
+const VP = new THREE.Matrix4(), camAntes = new THREE.Vector3(), alvoAntes = new THREE.Vector3(), CANTOS = [[0, 0], [1, 1], [1, 0], [0, 1]];
 function desenhar(dt) {
   if (!calma) tempo += dt; U.t.value = tempo; quadro++;
   if (voo) andarVoo(dt); else { if (!calma && !perto && !ctl.mexendo && longe()) { const a = atual(); a.az += Math.cos(tempo * .12) * .0004 * dt * 60; aplicar(a); } ctl.update(); }
@@ -834,7 +938,9 @@ function desenhar(dt) {
   if (lado > .001 && !estreito()) camera.setViewOffset(larg, alt, lado * 180, 0, larg, alt); else if (estreito() && lado > .001) camera.setViewOffset(larg, alt, 0, lado * alt * .2, larg, alt); else camera.clearViewOffset();
   camera.updateProjectionMatrix(); camera.updateMatrixWorld();
   VP.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse); uN.inv.value.copy(VP).invert(); uN.olho.value.copy(camera.position);
-  uN.hist.value = rtB.texture; uN.mistura.value = corte ? 1 : .13; uN.q.value = quadro % 64; corte = false;
+  uR.hist.value = rtB.texture; uR.corta.value = corte ? 1 : 0; uN.q.value = (quadro >> 2) % 64; uN.canto.value.fromArray(CANTOS[quadro % 4]); corte = false;
+  { const anda = (camAntes.distanceTo(camera.position) + alvoAntes.distanceTo(ctl.target)) / dist / (dt * 60), m = suave(.001, .008, anda);      // mexendo: nuvem mais leve; parou: volta a afinar
+    uN.mexe.value = Math.max(m, uN.mexe.value - dt * 3); camAntes.copy(camera.position); alvoAntes.copy(ctl.target); }
   U.dist.value = dist; U.olhoG.value.copy(camera.position);
   { const alvoL = perto ? foco : ctl.target, kv = perto ? U.kc.value : Math.max(.3, dist / 2.85), L = U.luz.value;
     L.x += (alvoL.x - L.x) * chega; L.z += (alvoL.z - L.z) * chega; U.kl.value += (kv - U.kl.value) * chega; U.escuro.value += ((perto ? 1 : 0) - U.escuro.value) * chega;
@@ -844,9 +950,9 @@ function desenhar(dt) {
     const kn = 1 + (Math.max(1, 2.4 / k) - 1) * a, dk = U.kN.value - kn; U.offN.value.x += ctl.target.x * dk; U.offN.value.z += ctl.target.z * dk; U.kN.value = kn; }
   if (U.tem2.value > 0) U.tem2.value = Math.min(1, U.tem2.value + dt * 1.2);
   uCort.anda.value = cortina.visible && (voo ? perto && voo.s > .62 : dist < 12 * Math.max(1, U.kc.value)) ? Math.min(1, uCort.anda.value + dt / 2.2) : Math.max(0, uCort.anda.value - dt * 1.6);
-  if (quadro % 4 === 1) { U.sombras.value = null; passe(mSombra, rtSombra); U.sombras.value = rtSombra.texture; }
+  if (quadro % 4 === 1) { U.sombras.value = null; if (U.nuvem.value > .03) passe(mSombra, rtSombra); else { renderer.setRenderTarget(rtSombra); renderer.setClearColor(0, 0); renderer.clear(); } U.sombras.value = rtSombra.texture; }
   renderer.setRenderTarget(rtCena); renderer.setClearColor(0, 0); renderer.clear(); renderer.render(cena, camera);
-  passe(mNuvem, rtA); uN.antes.value.copy(VP);
+  passe(mNuvem, rtN); uR.novo.value = rtN.texture; passe(mRemonta, rtA); uR.antes.value.copy(VP);
   uF.tCena.value = rtCena.texture; uF.tNuv.value = rtA.texture; passe(mFinal, null);
   [rtA, rtB] = [rtB, rtA]; pino(); escreverNomes(dt);
 }
@@ -854,10 +960,11 @@ ctl.addEventListener("start", () => ctl.mexendo = true); ctl.addEventListener("e
 let ult = performance.now(); const tempos = [];
 desenhar(.016); $("espera").classList.add("fim");
 renderer.setAnimationLoop(a => { const dt = Math.min(.1, Math.max(.001, (a - ult) / 1000)); tempos.push(a - ult); if (tempos.length > 120) tempos.shift(); ult = a; desenhar(dt);
-  if (quadro % 150 === 0 && !voo && fina > (LEVE ? .2 : .3) && !document.hidden && PREVIA.fps() > 6 && PREVIA.fps() < 38) { fina -= LEVE ? .05 : .1; tamanho(); }          // maquina mais fraca: nuvem mais leve
+  if (quadro === 20) tempos.length = 0;                                    // a abertura engasga sempre: não conta
+  if (tempos.length >= 30 && quadro % 15 === 0 && !voo && fina > (LEVE ? .2 : .24) && !document.hidden) { const q = 1000 / tempos.slice(-30).sort((x, y) => x - y)[15]; if (q > 2 && q < 48) { fina -= .06; tamanho(); tempos.length = 0; } }          // maquina mais fraca: nuvem mais leve
 });
 if (pedida) setTimeout(() => irPara(cid), 900);
-window.PREVIA = { irPara, cidades, cid: () => cid, LEVE, voar, desenhar, U, ctl, aplicar, atual, renderer, nomes, irHora: h => { tocar(false); horaAlvo = hora = h; $("hora").value = h; }, fps: () => 1000 / (tempos.reduce((x, y) => x + y, 0) / tempos.length), avancar: s => { for (let i = 0; i < s * 30; i++) desenhar(1 / 30); } };
+window.PREVIA = { fina: () => fina, verCamada, irPara, cidades, cid: () => cid, LEVE, voar, desenhar, U, ctl, aplicar, atual, renderer, nomes, irHora: h => { tocar(false); horaAlvo = hora = h; $("hora").value = h; }, fps: () => 1000 / (tempos.reduce((x, y) => x + y, 0) / tempos.length), avancar: s => { for (let i = 0; i < s * 30; i++) desenhar(1 / 30); } };
 </script>
 <script>addEventListener("error", e => { const m = document.getElementById("espera"); if (!m.classList.contains("fim")) m.textContent = "Não consegui montar o mapa: " + (e.message || "sem internet para carregar o 3D"); }, true);
 addEventListener("unhandledrejection", () => { const m = document.getElementById("espera"); if (!m.classList.contains("fim") && m.textContent.startsWith("Montando")) m.textContent = "Não consegui montar o mapa. Confira a internet e abra de novo."; });</script>
