@@ -311,6 +311,9 @@
   /* ===== Etapa 7: El Niño e modo fácil ===== */
   .btn-simples{pointer-events:auto;border:0;background:var(--cartao);border-radius:var(--raio);height:52px;padding:0 16px;box-shadow:var(--sombra);font-size:14.5px;font-weight:700;white-space:nowrap;color:var(--texto)}
   .btn-simples.ativa{background:#14212b;color:#fff}
+  .btn-3d{pointer-events:auto;display:flex;align-items:center;background:var(--azul);color:#fff;border-radius:var(--raio);height:52px;padding:0 16px;box-shadow:var(--sombra);font-size:14.5px;font-weight:700;white-space:nowrap;text-decoration:none}
+  .btn-3d:hover{background:var(--azul-escuro)}
+  body.simples .btn-3d{height:60px;font-size:16px}
   .enso-mini{width:100%;display:flex;gap:10px;align-items:flex-start;text-align:left;border:1px solid var(--linha);border-left:5px solid var(--cor-enso);background:var(--cartao);border-radius:12px;padding:10px 12px;margin-top:14px}
   .enso-mini > span:first-child{font-size:24px}
   .enso-mini b{display:block;font-size:14px}
@@ -361,6 +364,7 @@
   @media (max-width:820px){
     .btn-simples{height:44px;padding:0 12px;font-size:13px;margin-left:auto}
     body.simples .btn-simples{height:44px;font-size:13px}
+    .btn-3d,body.simples .btn-3d{order:3;height:auto;align-self:stretch;padding:0 12px;font-size:13px}
     body.simples .painel{max-height:82vh}
   }
   .rodape{position:fixed;left:12px;bottom:8px;z-index:998;font-size:11px;color:var(--texto-2);background:rgba(255,255,255,.85);padding:4px 8px;border-radius:8px;max-width:calc(100% - 200px)}
@@ -383,7 +387,7 @@
     .marca{padding:10px 12px}
     .marca b{font-size:14px}
     .topo{flex-wrap:wrap}
-    .busca{flex-basis:100%;max-width:none;order:2}
+    .busca{flex:1 1 calc(100% - 110px);max-width:none;min-width:0;order:2}
     .trilha{top:136px}
     .painel{left:0;right:0;bottom:0;max-height:72vh;border-radius:22px 22px 0 0;padding-bottom:env(safe-area-inset-bottom)}
     .painel.fechado{transform:translateY(105%)}
@@ -409,6 +413,7 @@
     <input id="busca" type="search" placeholder="Digite sua cidade… ex.: Iturama" autocomplete="off" aria-label="Buscar município">
     <div class="sugestoes" id="sugestoes" role="listbox"></div>
   </div>
+  <a class="btn-3d" href="3d/" title="Ver o Brasil em 3D, com nuvens e relevo">Mapa 3D</a>
   <button class="btn-simples" id="btnSimples" title="Letras grandes, respostas diretas e leitura em voz alta">🔤 Modo fácil</button>
 </header>
 
